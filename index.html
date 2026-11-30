@@ -1,0 +1,419 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Live Counts Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px;
+    background: #0f1117;
+    color: white;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.live {
+    color: #4ade80;
+    letter-spacing: 3px;
+    font-size: 13px;
+}
+
+#clock {
+    color: #9ca3af;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+input {
+    background: #1c202b;
+    border: 1px solid #374151;
+    color: white;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    width: 320px;
+    max-width: 100%;
+}
+
+button {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    color: white;
+    background: #303747;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    filter: brightness(1.2);
+}
+
+.add-btn {
+    background: #dc2626;
+}
+
+#dashboard {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 20px;
+    max-width: 1600px;
+    margin: auto;
+}
+
+.card {
+    background: #1b1e28;
+    border: 1px solid #303747;
+    border-radius: 18px;
+    padding: 25px;
+    text-align: center;
+}
+
+.card h2 {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+iframe {
+    border: none;
+    width: 300px;
+    max-width: 100%;
+    height: 80px;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.actions button {
+    font-size: 12px;
+}
+
+.remove {
+    background: #7f1d1d;
+}
+
+footer {
+    text-align: center;
+    color: #888;
+    margin-top: 40px;
+    font-size: 12px;
+}
+
+#message {
+    text-align: center;
+    color: #fbbf24;
+}
+
+.presentation .toolbar,
+.presentation .actions {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="live">● LIVE MONITORING</div>
+    <h1>YouTube Live Counts Dashboard</h1>
+    <p id="clock"></p>
+    <p id="videoCount"></p>
+    <button onclick="fullscreen()">Full Screen</button>
+</header>
+
+<div class="toolbar">
+    <input id="videoName"
+           placeholder="Video name">
+
+    <input id="videoUrl"
+           placeholder="YouTube URL or embed code">
+
+    <button class="add-btn" onclick="addVideo()">
+        + Add Video
+    </button>
+</div>
+
+<p id="message"></p>
+
+<div id="dashboard"></div>
+
+<footer>
+    Powered by Livecounts.io
+</footer>
+
+<script>
+
+let videos = [
+    {
+        name: "SNOWMAN",
+        id: "RMVoGqYkr1A"
+    },
+    {
+        name: "REDRED",
+        id: "1rAos7HClwI"
+    },
+    {
+        name: "EVERY SECOND",
+        id: "ra27BWdRpm4"
+    },
+    {
+        name: "THATS A NO NO",
+        id: "1_xtXJQZgM8"
+    },
+    {
+        name: "CLOSE TO YOU",
+        id: "QQNvQswB0j8"
+    },
+    {
+        name: "LEMON",
+        id: "M_Ed0Yc3AVQ"
+    }
+];
+
+try {
+    const saved = localStorage.getItem("liveVideos");
+
+    if (saved) {
+        videos = JSON.parse(saved);
+    }
+} catch (error) {
+    console.log("Browser storage unavailable.");
+}
+
+function saveVideos() {
+    try {
+        localStorage.setItem(
+            "liveVideos",
+            JSON.stringify(videos)
+        );
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "Unable to save videos in this browser.";
+    }
+}
+
+function extractVideoId(input) {
+
+    input = input.trim();
+
+    if (/^[a-zA-Z0-9_-]{11}$/.test(input)) {
+        return input;
+    }
+
+    if (input.startsWith("<")) {
+        const doc = new DOMParser()
+            .parseFromString(input, "text/html");
+
+        input = doc.querySelector("iframe")
+            ?.getAttribute("src") || "";
+    }
+
+    try {
+        const url = new URL(input);
+        const host = url.hostname;
+        let id = "";
+
+        if (host === "youtu.be") {
+            id = url.pathname.split("/")[1];
+        } else if (
+            ["youtube.com", "www.youtube.com",
+             "m.youtube.com"].includes(host)
+        ) {
+            id = url.searchParams.get("v") ||
+                url.pathname.split("/")[2];
+        } else if (
+            host === "livecounts.io" ||
+            host === "www.livecounts.io"
+        ) {
+            id = url.pathname.split("/")
+                .filter(Boolean).pop();
+        }
+
+        return /^[a-zA-Z0-9_-]{11}$/.test(id)
+            ? id : null;
+
+    } catch {
+        return null;
+    }
+}
+
+function addVideo() {
+
+    const name = document
+        .getElementById("videoName").value.trim();
+
+    const input = document
+        .getElementById("videoUrl").value;
+
+    const id = extractVideoId(input);
+
+    if (!id) {
+        alert("Please enter a valid YouTube URL or embed code.");
+        return;
+    }
+
+    if (videos.some(video => video.id === id)) {
+        alert("This video is already on your dashboard.");
+        return;
+    }
+
+    videos.push({
+        name: name || "Video " + (videos.length + 1),
+        id: id
+    });
+
+    saveVideos();
+    renderVideos();
+
+    document.getElementById("videoName").value = "";
+    document.getElementById("videoUrl").value = "";
+}
+
+function removeVideo(index) {
+    videos.splice(index, 1);
+    saveVideos();
+    renderVideos();
+}
+
+function renameVideo(index) {
+
+    const name = prompt(
+        "Enter new video name:",
+        videos[index].name
+    );
+
+    if (name && name.trim()) {
+        videos[index].name = name.trim();
+        saveVideos();
+        renderVideos();
+    }
+}
+
+function makeButton(label, action, className = "") {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.onclick = action;
+    button.className = className;
+    return button;
+}
+
+function renderVideos() {
+
+    const dashboard = document.getElementById("dashboard");
+    dashboard.replaceChildren();
+
+    document.getElementById("videoCount").textContent =
+        "Monitoring " + videos.length + " video(s)";
+
+    videos.forEach((video, index) => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const live = document.createElement("div");
+        live.className = "live";
+        live.textContent = "● LIVE COUNTER";
+
+        const title = document.createElement("h2");
+        title.textContent = video.name;
+
+        const frame = document.createElement("iframe");
+
+        frame.src =
+            "https://livecounts.io/embed/" +
+            "youtube-live-view-counter/" + video.id;
+
+        frame.title = video.name + " live views";
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        actions.append(
+            makeButton("Rename", () => renameVideo(index)),
+
+            makeButton("Refresh", () => {
+                frame.src = frame.src;
+            }),
+
+            makeButton("Watch Video", () => {
+                window.open(
+                    "https://www.youtube.com/watch?v=" +
+                    video.id,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+            }),
+
+            makeButton("Remove", () => {
+                removeVideo(index);
+            }, "remove")
+        );
+
+        card.append(live, title, frame, actions);
+        dashboard.appendChild(card);
+    });
+}
+
+function updateClock() {
+    document.getElementById("clock").textContent =
+        new Date().toLocaleString();
+}
+
+async function fullscreen() {
+    try {
+        if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+        } else {
+            await document.exitFullscreen();
+        }
+    } catch {
+        alert("Full screen is unavailable.");
+    }
+}
+
+document.addEventListener("fullscreenchange", () => {
+    document.body.classList.toggle(
+        "presentation",
+        Boolean(document.fullscreenElement)
+    );
+});
+
+setInterval(updateClock, 1000);
+
+updateClock();
+renderVideos();
+
+</script>
+
+</body>
+</html>
