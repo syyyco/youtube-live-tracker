@@ -3,7 +3,8 @@ name: YouTube View Tracker
 
 on:
   schedule:
-    - cron: '7 * * * *'
+    - cron: '2-57/5 * * * *'
+    - cron: '0 15 * * *'
   workflow_dispatch:
 
 permissions:
