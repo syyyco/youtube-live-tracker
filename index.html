@@ -450,7 +450,7 @@ async function loadHistory() {
                 " snapshots | Last recorded: " +
                 new Date(latest.time).toLocaleString(
                     "en-GB",
-                    { timeZone: "Asia/Korea" }
+                    { timeZone: "Asia/Seoul" }
                 ) + " KST";
 
         } else {
@@ -548,7 +548,7 @@ function updateStatistics() {
             " views | " +
             new Date(latest.time).toLocaleString(
                 "en-GB",
-                { timeZone: "Asia/Korea" }
+                { timeZone: "Asia/Seoul" }
             );
     });
 }
@@ -785,7 +785,7 @@ function updateClock() {
     $("clock").textContent =
         new Date().toLocaleString(
             "en-GB",
-            { timeZone: "Asia/Korea" }
+            { timeZone: "Asia/Seoul" }
         ) + " KST";
 }
 
