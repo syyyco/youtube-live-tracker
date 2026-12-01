@@ -120,6 +120,7 @@ iframe {
 .recorded {
     font-size: 12px;
     color: #9ca3af;
+    line-height: 1.6;
 }
 
 .section {
@@ -157,6 +158,7 @@ footer {
     color: #888;
     font-size: 12px;
     margin: 30px;
+    line-height: 1.8;
 }
 
 svg {
@@ -168,47 +170,103 @@ svg {
     color: #9ca3af;
     font-size: 12px;
 }
+
+.baseline {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 8px;
+}
+
+@media (max-width: 500px) {
+    body {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    .stat-value {
+        font-size: 20px;
+    }
+}
 </style>
 </head>
 
 <body>
 
 <header>
+
     <div class="live">● LIVE MONITORING</div>
+
     <h1>YouTube Live Counts Dashboard</h1>
 
     <p id="clock"></p>
-    <p id="status">Loading historical data...</p>
 
-    <button onclick="fullscreen()">Full Screen</button>
-    <button onclick="refreshAll()">Refresh All</button>
-    <button onclick="exportCSV()">Export CSV</button>
+    <p id="status">
+        Loading historical data...
+    </p>
+
+    <button onclick="fullscreen()">
+        Full Screen
+    </button>
+
+    <button onclick="refreshAll()">
+        Refresh Statistics
+    </button>
+
+    <button onclick="exportCSV()">
+        Export CSV
+    </button>
+
 </header>
 
 <div id="dashboard"></div>
 
 <div class="section">
+
     <h2>Daily View Growth</h2>
-    <select id="chartVideo" onchange="renderChart()"></select>
+
+    <select id="chartVideo"
+            onchange="renderChart()">
+    </select>
+
     <div id="chart"></div>
+
 </div>
 
 <div class="section">
+
     <h2>Daily View History</h2>
+
     <p class="note">
-        Last 30 completed days · Korea Time
+        Last 30 completed days · Korea Standard Time
+        · Midnight-to-midnight increments
     </p>
 
     <div class="table-wrapper">
         <table id="historyTable"></table>
     </div>
+
 </div>
 
 <footer>
+
     Powered by Livecounts.io and YouTube Data API
-    <br><br>
-    Historical statistics recorded hourly.
-    Daily reporting boundaries are approximate.
+
+    <br>
+
+    Historical statistics refreshed every minute.
+
+    <br>
+
+    Daily increments reset at 12:00 AM KST.
+
+    <br>
+
+    Recording times depend on GitHub Actions.
+    Midnight baselines may be approximate.
+
 </footer>
 
 <script>
@@ -222,17 +280,39 @@ const BASE_URL =
     "youtube-live-tracker/main/";
 
 // =====================================
-// YOUR VIDEO LIST
+// EDIT YOUR VIDEO LIST HERE
 // =====================================
 
 const videos = [
-    { name: "SNOWMAN", id: "RMVoGqYkr1A" },
-    { name: "REDRED", id: "1rAos7HClwI" },
-    { name: "EVERY SECOND", id: "ra27BWdRpm4" },
-    { name: "THATS A NO NO", id: "1_xtXJQZgM8" },
-    { name: "CLOSE TO YOU", id: "QQNvQswB0j8" },
-    { name: "LEMON", id: "M_Ed0Yc3AVQ" }
+    {
+        name: "SNOWMAN",
+        id: "RMVoGqYkr1A"
+    },
+    {
+        name: "REDRED",
+        id: "1rAos7HClwI"
+    },
+    {
+        name: "EVERY SECOND",
+        id: "ra27BWdRpm4"
+    },
+    {
+        name: "THATS A NO NO",
+        id: "1_xtXJQZgM8"
+    },
+    {
+        name: "CLOSE TO YOU",
+        id: "QQNvQswB0j8"
+    },
+    {
+        name: "LEMON",
+        id: "M_Ed0Yc3AVQ"
+    }
 ];
+
+// =====================================
+// SETTINGS
+// =====================================
 
 let history = [];
 let dailyRows = [];
@@ -241,7 +321,9 @@ let loading = false;
 const DAY = 86400000;
 const KST_OFFSET = 9 * 3600000;
 const TOLERANCE = 15 * 60000;
-    
+
+const TIMEZONE = "Asia/Seoul";
+
 const $ = id => document.getElementById(id);
 
 // =====================================
@@ -249,39 +331,70 @@ const $ = id => document.getElementById(id);
 // =====================================
 
 function midnightKST(time) {
+
     return Math.floor(
         (time + KST_OFFSET) / DAY
     ) * DAY - KST_OFFSET;
+
 }
 
 function dateLabel(time) {
+
     return new Date(time + KST_OFFSET)
-        .toISOString().slice(0, 10);
+        .toISOString()
+        .slice(0, 10);
+
 }
 
-function dateLabel(time) {
-    return new Date(time + KST_OFFSET)
-        .toISOString().slice(0, 10);
+function formatTime(time) {
+
+    return new Date(time).toLocaleTimeString(
+        "en-GB",
+        {
+            timeZone: TIMEZONE,
+            hour: "2-digit",
+            minute: "2-digit"
+        }
+    );
+
+}
+
+function formatDateTime(time) {
+
+    return new Date(time).toLocaleString(
+        "en-GB",
+        {
+            timeZone: TIMEZONE,
+            hour12: false
+        }
+    );
+
 }
 
 function formatNumber(number) {
-    if (number === null || number === undefined) {
+
+    if (!Number.isFinite(number)) {
         return "Pending";
     }
 
     return (number > 0 ? "+" : "") +
         number.toLocaleString("en-GB");
+
 }
 
 function getPoints(id) {
+
     return history
         .filter(item =>
-            Number.isFinite(item.videos?.[id]?.views)
+            Number.isFinite(
+                item.videos?.[id]?.views
+            )
         )
         .map(item => ({
             time: item.time,
             views: item.videos[id].views
         }));
+
 }
 
 function nearestSnapshot(points, target) {
@@ -290,29 +403,47 @@ function nearestSnapshot(points, target) {
 
     for (const point of points) {
 
-        const distance = Math.abs(point.time - target);
+        const distance =
+            Math.abs(point.time - target);
 
         if (
             distance <= TOLERANCE &&
             (
                 !best ||
-                distance < Math.abs(best.time - target)
+                distance <
+                Math.abs(best.time - target)
             )
         ) {
             best = point;
         }
+
     }
 
     return best;
+
+}
+
+function midnightSnapshot(points, target) {
+
+    return points.find(point =>
+        point.time >= target &&
+        point.time <= target + TOLERANCE
+    ) || null;
+
 }
 
 function difference(start, end) {
 
-    if (!start || !end || end.time <= start.time) {
+    if (
+        !start ||
+        !end ||
+        end.time <= start.time
+    ) {
         return null;
     }
 
     return end.views - start.views;
+
 }
 
 // =====================================
@@ -321,8 +452,8 @@ function difference(start, end) {
 
 function renderVideos() {
 
-    $("dashboard").innerHTML = "";
-    $("chartVideo").innerHTML = "";
+    $("dashboard").replaceChildren();
+    $("chartVideo").replaceChildren();
 
     videos.forEach(video => {
 
@@ -331,7 +462,9 @@ function renderVideos() {
         card.className = "card";
 
         card.innerHTML = `
-            <div class="live">● LIVE COUNTER</div>
+            <div class="live">
+                ● LIVE COUNTER
+            </div>
 
             <h2>${video.name}</h2>
 
@@ -343,37 +476,63 @@ function renderVideos() {
             <div class="stats">
 
                 <div class="stat">
-                    <div class="stat-label">Today</div>
+
+                    <div class="stat-label"
+                         id="today-label-${video.id}">
+                        Today (KST)
+                    </div>
+
                     <div class="stat-value pending"
                          id="today-${video.id}">
                         Pending
                     </div>
+
                 </div>
 
                 <div class="stat">
-                    <div class="stat-label">Yesterday</div>
+
+                    <div class="stat-label">
+                        Yesterday
+                    </div>
+
                     <div class="stat-value pending"
                          id="yesterday-${video.id}">
                         Pending
                     </div>
+
                 </div>
 
                 <div class="stat">
-                    <div class="stat-label">Last 7 Days</div>
+
+                    <div class="stat-label">
+                        Last 7 Days
+                    </div>
+
                     <div class="stat-value pending"
                          id="week-${video.id}">
                         Pending
                     </div>
+
                 </div>
 
                 <div class="stat">
-                    <div class="stat-label">Last 30 Days</div>
+
+                    <div class="stat-label">
+                        Last 30 Days
+                    </div>
+
                     <div class="stat-value pending"
                          id="month-${video.id}">
                         Pending
                     </div>
+
                 </div>
 
+            </div>
+
+            <div class="baseline"
+                 id="baseline-${video.id}">
+                Waiting for today's baseline
             </div>
 
             <p class="recorded"
@@ -392,12 +551,16 @@ function renderVideos() {
 
         $("dashboard").appendChild(card);
 
-        const option = document.createElement("option");
+        const option =
+            document.createElement("option");
+
         option.value = video.id;
         option.textContent = video.name;
 
         $("chartVideo").appendChild(option);
+
     });
+
 }
 
 // =====================================
@@ -407,23 +570,36 @@ function renderVideos() {
 async function loadHistory() {
 
     if (loading) return;
+
     loading = true;
 
     try {
 
         const response = await fetch(
-            BASE_URL + "history.json?t=" + Date.now(),
-            { cache: "no-store" }
+            BASE_URL +
+            "history.json?t=" +
+            Date.now(),
+            {
+                cache: "no-store"
+            }
         );
 
         if (!response.ok) {
-            throw new Error("HTTP " + response.status);
+
+            throw new Error(
+                "HTTP " + response.status
+            );
+
         }
 
         const data = await response.json();
 
         if (!Array.isArray(data)) {
-            throw new Error("Invalid history format");
+
+            throw new Error(
+                "Invalid history format"
+            );
+
         }
 
         history = data
@@ -432,9 +608,12 @@ async function loadHistory() {
                 time: Date.parse(item.timestamp)
             }))
             .filter(item =>
-                Number.isFinite(item.time) && item.videos
+                Number.isFinite(item.time) &&
+                item.videos
             )
-            .sort((a, b) => a.time - b.time);
+            .sort((a, b) =>
+                a.time - b.time
+            );
 
         updateStatistics();
         renderHistoryTable();
@@ -442,50 +621,76 @@ async function loadHistory() {
 
         if (history.length > 0) {
 
-            const latest = history[history.length - 1];
+            const latest =
+                history[history.length - 1];
+
+            const age = Math.max(
+                0,
+                Math.floor(
+                    (Date.now() - latest.time) / 60000
+                )
+            );
 
             $("status").textContent =
-                "Monitoring " + videos.length +
-                " videos | " + history.length +
+                "Monitoring " +
+                videos.length +
+                " videos | " +
+                history.length +
                 " snapshots | Last recorded: " +
-                new Date(latest.time).toLocaleString(
-                    "en-GB",
-                    { timeZone: "Asia/Seoul" }
-                ) + " KST";
+                formatDateTime(latest.time) +
+                " KST | " +
+                age +
+                " min ago";
 
         } else {
 
             $("status").textContent =
                 "Waiting for the first recorded snapshot.";
+
         }
 
     } catch (error) {
 
         $("status").textContent =
-            "Unable to load history: " + error.message;
+            "Unable to load history: " +
+            error.message;
+
+        console.error(error);
 
     } finally {
+
         loading = false;
+
     }
+
 }
 
 // =====================================
-// CALCULATE VIEW INCREMENTS
+// UPDATE STAT DISPLAY
 // =====================================
 
 function setStat(id, value) {
 
     const element = $(id);
 
-    element.textContent = formatNumber(value);
+    element.textContent =
+        formatNumber(value);
 
     element.className =
         "stat-value " +
         (
-            value === null ? "pending" :
-            value < 0 ? "negative" : "positive"
+            !Number.isFinite(value)
+                ? "pending"
+                : value < 0
+                    ? "negative"
+                    : "positive"
         );
+
 }
+
+// =====================================
+// CALCULATE VIEW INCREMENTS
+// =====================================
 
 function updateStatistics() {
 
@@ -495,42 +700,130 @@ function updateStatistics() {
 
         const points = getPoints(video.id);
 
-        if (!points.length) return;
-
-        const latest = points[points.length - 1];
-
-        const todayStart = points.find(point =>
+        const todayPoints = points.filter(point =>
             point.time >= today &&
-            point.time <= today + TOLERANCE
+            point.time < today + DAY
         );
 
+        const todayStart =
+            todayPoints[0] || null;
+
+        const todayLatest =
+            todayPoints[todayPoints.length - 1]
+            || null;
+
         const todayGain =
-            todayStart && latest.time >= todayStart.time
-            ? latest.views - todayStart.views
-            : null;
-
-        const yesterdayStart =
-            nearestSnapshot(points, today - DAY);
-
-        const weekStart =
-            nearestSnapshot(
-                points, latest.time - 7 * DAY
-            );
-
-        const monthStart =
-            nearestSnapshot(
-                points, latest.time - 30 * DAY
-            );
+            todayStart && todayLatest
+                ? todayLatest.views -
+                  todayStart.views
+                : null;
 
         setStat(
             "today-" + video.id,
             todayGain
         );
 
+        const todayLabel =
+            $("today-label-" + video.id);
+
+        const baselineLabel =
+            $("baseline-" + video.id);
+
+        if (!todayStart) {
+
+            todayLabel.textContent =
+                "Today (KST)";
+
+            baselineLabel.textContent =
+                "Waiting for today's first recording";
+
+        } else {
+
+            const baselineTime =
+                formatTime(todayStart.time);
+
+            if (todayStart.time === today) {
+
+                todayLabel.textContent =
+                    "Today (KST)";
+
+            } else if (
+                todayStart.time - today <= TOLERANCE
+            ) {
+
+                todayLabel.textContent =
+                    "Today (approx. midnight)";
+
+            } else {
+
+                todayLabel.textContent =
+                    "Since " +
+                    baselineTime +
+                    " KST";
+
+            }
+
+            baselineLabel.textContent =
+                "Baseline: " +
+                todayStart.views.toLocaleString("en-GB") +
+                " views at " +
+                baselineTime +
+                " KST";
+
+            if (todayPoints.length === 1) {
+
+                baselineLabel.textContent +=
+                    " · Awaiting next recording";
+
+            }
+
+        }
+
+        // Yesterday's completed daily increment.
+        // Only use recordings near midnight.
+
+        const yesterdayStart =
+            midnightSnapshot(points, today - DAY);
+
+        const todayMidnight =
+            midnightSnapshot(points, today);
+
         setStat(
             "yesterday-" + video.id,
-            difference(yesterdayStart, todayStart)
+            difference(
+                yesterdayStart,
+                todayMidnight
+            )
         );
+
+        if (!points.length) {
+
+            setStat("week-" + video.id, null);
+            setStat("month-" + video.id, null);
+
+            $("recorded-" + video.id).textContent =
+                "Waiting for recorded data";
+
+            return;
+
+        }
+
+        const latest =
+            points[points.length - 1];
+
+        // Rolling 7-day and 30-day increments.
+
+        const weekStart =
+            nearestSnapshot(
+                points,
+                latest.time - 7 * DAY
+            );
+
+        const monthStart =
+            nearestSnapshot(
+                points,
+                latest.time - 30 * DAY
+            );
 
         setStat(
             "week-" + video.id,
@@ -546,11 +839,11 @@ function updateStatistics() {
             "Last recorded: " +
             latest.views.toLocaleString("en-GB") +
             " views | " +
-            new Date(latest.time).toLocaleString(
-                "en-GB",
-                { timeZone: "Asia/Seoul" }
-            );
+            formatDateTime(latest.time) +
+            " KST";
+
     });
+
 }
 
 // =====================================
@@ -563,10 +856,12 @@ function renderHistoryTable() {
 
     dailyRows = [];
 
-    let html = "<tr><th>Date</th>";
+    let html = "<tr><th>Date (KST)</th>";
 
     videos.forEach(video => {
+
         html += `<th>${video.name}</th>`;
+
     });
 
     html += "</tr>";
@@ -575,6 +870,7 @@ function renderHistoryTable() {
 
         const start = today - i * DAY;
         const end = start + DAY;
+
         const date = dateLabel(start);
 
         const row = {
@@ -586,34 +882,47 @@ function renderHistoryTable() {
 
         videos.forEach(video => {
 
-            const points = getPoints(video.id);
+            const points =
+                getPoints(video.id);
 
             const first =
-                nearestSnapshot(points, start);
+                midnightSnapshot(points, start);
 
             const last =
-                nearestSnapshot(points, end);
+                midnightSnapshot(points, end);
 
-            const gain = difference(first, last);
+            const gain =
+                difference(first, last);
 
             row.values.push(gain);
 
             const color =
-                gain === null ? "pending" :
-                gain < 0 ? "negative" : "positive";
+                gain === null
+                    ? "pending"
+                    : gain < 0
+                        ? "negative"
+                        : "positive";
 
             html += `
                 <td class="${color}">
-                    ${gain === null ? "—" : formatNumber(gain)}
+                    ${
+                        gain === null
+                            ? "—"
+                            : formatNumber(gain)
+                    }
                 </td>
             `;
+
         });
 
         html += "</tr>";
+
         dailyRows.push(row);
+
     }
 
     $("historyTable").innerHTML = html;
+
 }
 
 // =====================================
@@ -623,21 +932,34 @@ function renderHistoryTable() {
 function renderChart() {
 
     const index = videos.findIndex(
-        video => video.id === $("chartVideo").value
+        video =>
+            video.id === $("chartVideo").value
     );
+
+    if (index < 0) return;
 
     const data = [...dailyRows].reverse();
 
     const values = data
         .map(row => row.values[index])
-        .filter(value => value !== null);
+        .filter(value =>
+            Number.isFinite(value)
+        );
 
     if (!values.length) {
-        $("chart").innerHTML =
-            "<p class='note'>" +
-            "Waiting for daily historical data." +
-            "</p>";
+
+        $("chart").innerHTML = `
+            <p class="note">
+                Waiting for completed daily
+                historical data.
+                <br>
+                Daily growth requires two
+                consecutive midnight baselines.
+            </p>
+        `;
+
         return;
+
     }
 
     const max = Math.max(0, ...values);
@@ -655,20 +977,31 @@ function renderChart() {
 
     for (let i = 0; i <= 4; i++) {
 
-        const value = max - i * range / 4;
+        const value =
+            max - i * range / 4;
+
         const position = y(value);
 
         svg += `
-            <line x1="75" x2="790"
-                  y1="${position}" y2="${position}"
-                  stroke="#303747"/>
+            <line
+                x1="75"
+                x2="790"
+                y1="${position}"
+                y2="${position}"
+                stroke="#303747"
+            />
 
-            <text x="65" y="${position + 4}"
-                  text-anchor="end"
-                  fill="#9ca3af" font-size="11">
+            <text
+                x="65"
+                y="${position + 4}"
+                text-anchor="end"
+                fill="#9ca3af"
+                font-size="11"
+            >
                 ${Math.round(value).toLocaleString()}
             </text>
         `;
+
     }
 
     data.forEach((row, i) => {
@@ -676,42 +1009,64 @@ function renderChart() {
         const value = row.values[index];
         const x = 80 + i * 23.5;
 
-        if (value !== null) {
+        if (Number.isFinite(value)) {
 
-            const top = Math.min(y(value), y(0));
+            const top =
+                Math.min(y(value), y(0));
 
-            const height = Math.max(
-                1, Math.abs(y(value) - y(0))
-            );
+            const height =
+                Math.max(
+                    1,
+                    Math.abs(y(value) - y(0))
+                );
 
             const color =
-                value < 0 ? "#fb7185" : "#4ade80";
+                value < 0
+                    ? "#fb7185"
+                    : "#4ade80";
 
             svg += `
-                <rect x="${x}" y="${top}"
-                      width="18" height="${height}"
-                      rx="3" fill="${color}">
+                <rect
+                    x="${x}"
+                    y="${top}"
+                    width="18"
+                    height="${height}"
+                    rx="3"
+                    fill="${color}"
+                >
                     <title>
-                        ${row.date}: ${formatNumber(value)}
+                        ${row.date}:
+                        ${formatNumber(value)}
                     </title>
                 </rect>
             `;
+
         }
 
-        if (i % 5 === 0 || i === data.length - 1) {
+        if (
+            i % 5 === 0 ||
+            i === data.length - 1
+        ) {
 
             svg += `
-                <text x="${x}" y="215"
-                      fill="#9ca3af" font-size="10">
+                <text
+                    x="${x}"
+                    y="215"
+                    fill="#9ca3af"
+                    font-size="10"
+                >
                     ${row.date.slice(5)}
                 </text>
             `;
+
         }
+
     });
 
     svg += "</svg>";
 
     $("chart").innerHTML = svg;
+
 }
 
 // =====================================
@@ -720,34 +1075,54 @@ function renderChart() {
 
 function exportCSV() {
 
-    const header =
-        ["Date (KST)", ...videos.map(v => v.name)]
-        .join(",");
+    const escapeCSV = value =>
+        '"' +
+        String(value ?? "").replace(/"/g, '""') +
+        '"';
 
-    const rows = dailyRows.map(row =>
-        [
-            row.date,
-            ...row.values.map(value =>
-                value === null ? "" : value
-            )
-        ].join(",")
-    );
+    const header = [
+        "Date (KST)",
+        ...videos.map(v => v.name)
+    ].map(escapeCSV).join(",");
 
-    const csv = [header, ...rows].join("\n");
+    const rows = dailyRows.map(row => [
+
+        row.date,
+
+        ...row.values.map(value =>
+            value === null ? "" : value
+        )
+
+    ].map(escapeCSV).join(","));
+
+    const csv =
+        [header, ...rows].join("\n");
 
     const blob = new Blob(
-        [csv], { type: "text/csv;charset=utf-8" }
+        ["\uFEFF", csv],
+        {
+            type: "text/csv;charset=utf-8"
+        }
     );
 
-    const url = URL.createObjectURL(blob);
+    const url =
+        URL.createObjectURL(blob);
 
-    const link = document.createElement("a");
+    const link =
+        document.createElement("a");
 
     link.href = url;
-    link.download = "youtube-daily-increments.csv";
+
+    link.download =
+        "youtube-daily-increments-KST.csv";
+
     link.click();
 
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setTimeout(() =>
+        URL.revokeObjectURL(url),
+        1000
+    );
+
 }
 
 // =====================================
@@ -756,12 +1131,12 @@ function exportCSV() {
 
 function refreshAll() {
 
-    document.querySelectorAll("iframe")
-        .forEach(frame => {
-            frame.src = frame.src;
-        });
+    // Refresh recorded statistics only.
+    // Avoid reloading all Livecounts.io embeds
+    // and generating unnecessary requests.
 
     loadHistory();
+
 }
 
 async function fullscreen() {
@@ -769,24 +1144,54 @@ async function fullscreen() {
     try {
 
         if (!document.fullscreenElement) {
+
             await document.documentElement
                 .requestFullscreen();
+
         } else {
+
             await document.exitFullscreen();
+
         }
 
     } catch {
+
         alert("Full screen unavailable.");
+
     }
+
 }
+
+// =====================================
+// KOREA CLOCK AND DAILY RESET
+// =====================================
+
+let activeDay = midnightKST(Date.now());
 
 function updateClock() {
 
+    const now = Date.now();
+
     $("clock").textContent =
-        new Date().toLocaleString(
-            "en-GB",
-            { timeZone: "Asia/Seoul" }
-        ) + " KST";
+        formatDateTime(now) + " KST";
+
+    const currentDay = midnightKST(now);
+
+    // Reset daily statistics when Korea
+    // reaches 12:00 AM.
+
+    if (currentDay !== activeDay) {
+
+        activeDay = currentDay;
+
+        updateStatistics();
+        renderHistoryTable();
+        renderChart();
+
+        loadHistory();
+
+    }
+
 }
 
 // =====================================
@@ -794,12 +1199,17 @@ function updateClock() {
 // =====================================
 
 renderVideos();
-updateClock();
+
 loadHistory();
+
+updateClock();
+
+// Update Korea clock every second.
 
 setInterval(updateClock, 1000);
 
-// Refresh historical statistics every 5 minutes
+// Refresh historical statistics every minute.
+
 setInterval(loadHistory, 60000);
 
 </script>
