@@ -117,10 +117,75 @@ iframe {
     color: #9ca3af;
 }
 
-.recorded {
+.recorded, .baseline, .note {
     font-size: 12px;
     color: #9ca3af;
     line-height: 1.6;
+}
+
+/* MILESTONE TRACKER */
+
+.milestone {
+    background: #11141c;
+    border: 1px solid #303747;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 18px 0;
+}
+
+.milestone-heading {
+    color: #9ca3af;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.milestone-target {
+    color: #60a5fa;
+    font-size: 28px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.progress-track {
+    height: 10px;
+    background: #303747;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(
+        90deg, #16a34a, #4ade80
+    );
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+.milestone-note {
+    color: #9ca3af;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.remaining-views {
+    font-size: 19px;
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+.milestone-eta {
+    color: #fbbf24;
+    font-size: 24px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.milestone-divider {
+    border: 0;
+    border-top: 1px solid #303747;
+    margin: 16px 0;
 }
 
 .section {
@@ -166,17 +231,6 @@ svg {
     height: auto;
 }
 
-.note {
-    color: #9ca3af;
-    font-size: 12px;
-}
-
-.baseline {
-    font-size: 12px;
-    color: #9ca3af;
-    margin-top: 8px;
-}
-
 @media (max-width: 500px) {
     body {
         padding: 15px;
@@ -211,7 +265,7 @@ svg {
         Full Screen
     </button>
 
-    <button onclick="refreshAll()">
+    <button onclick="loadHistory()">
         Refresh Statistics
     </button>
 
@@ -264,8 +318,13 @@ svg {
 
     <br>
 
-    Recording times depend on GitHub Actions.
-    Midnight baselines may be approximate.
+    Milestone estimates are based on recorded
+    API growth rates.
+
+    <br>
+
+    Recording times and milestone estimates
+    are approximate.
 
 </footer>
 
@@ -286,27 +345,33 @@ const BASE_URL =
 const videos = [
     {
         name: "SNOWMAN",
-        id: "RMVoGqYkr1A"
+        id: "RMVoGqYkr1A",
+        milestone: 100000
     },
     {
         name: "REDRED",
-        id: "1rAos7HClwI"
+        id: "1rAos7HClwI",
+        milestone: 1000000
     },
     {
         name: "EVERY SECOND",
-        id: "ra27BWdRpm4"
+        id: "ra27BWdRpm4",
+        milestone: 100000
     },
     {
         name: "THATS A NO NO",
-        id: "1_xtXJQZgM8"
+        id: "1_xtXJQZgM8",
+        milestone: 100000
     },
     {
         name: "CLOSE TO YOU",
-        id: "QQNvQswB0j8"
+        id: "QQNvQswB0j8",
+        milestone: 100000
     },
     {
         name: "LEMON",
-        id: "M_Ed0Yc3AVQ"
+        id: "M_Ed0Yc3AVQ",
+        milestone: 100000
     }
 ];
 
@@ -319,7 +384,9 @@ let dailyRows = [];
 let loading = false;
 
 const DAY = 86400000;
-const KST_OFFSET = 9 * 3600000;
+const HOUR = 3600000;
+
+const KST_OFFSET = 9 * HOUR;
 const TOLERANCE = 15 * 60000;
 
 const TIMEZONE = "Asia/Seoul";
@@ -530,14 +597,25 @@ function renderVideos() {
 
             </div>
 
+            <div class="milestone"
+                 id="milestone-${video.id}">
+
+                Waiting for milestone data...
+
+            </div>
+
             <div class="baseline"
                  id="baseline-${video.id}">
+
                 Waiting for today's baseline
+
             </div>
 
             <p class="recorded"
                id="recorded-${video.id}">
+
                 Waiting for recorded data
+
             </p>
 
             <button onclick="window.open(
@@ -616,6 +694,7 @@ async function loadHistory() {
             );
 
         updateStatistics();
+        updateMilestones();
         renderHistoryTable();
         renderChart();
 
@@ -689,7 +768,7 @@ function setStat(id, value) {
 }
 
 // =====================================
-// CALCULATE VIEW INCREMENTS
+// CALCULATE DAILY VIEW INCREMENTS
 // =====================================
 
 function updateStatistics() {
@@ -779,9 +858,6 @@ function updateStatistics() {
 
         }
 
-        // Yesterday's completed daily increment.
-        // Only use recordings near midnight.
-
         const yesterdayStart =
             midnightSnapshot(points, today - DAY);
 
@@ -811,8 +887,6 @@ function updateStatistics() {
         const latest =
             points[points.length - 1];
 
-        // Rolling 7-day and 30-day increments.
-
         const weekStart =
             nearestSnapshot(
                 points,
@@ -841,6 +915,245 @@ function updateStatistics() {
             " views | " +
             formatDateTime(latest.time) +
             " KST";
+
+    });
+
+}
+
+// =====================================
+// MILESTONE COUNTDOWN
+// =====================================
+
+function updateMilestones() {
+
+    videos.forEach(video => {
+
+        const element =
+            $("milestone-" + video.id);
+
+        if (!element) return;
+
+        const points = getPoints(video.id);
+
+        if (!points.length) {
+
+            element.textContent =
+                "Waiting for recorded data";
+
+            return;
+
+        }
+
+        const latest =
+            points[points.length - 1];
+
+        const currentViews = latest.views;
+
+        // Milestone interval:
+        // REDRED = 1,000,000
+        // Other videos = 100,000
+
+        const step =
+            video.milestone || 100000;
+
+        const target =
+            (Math.floor(currentViews / step) + 1)
+            * step;
+
+        const remaining =
+            target - currentViews;
+
+        const progress =
+            currentViews / target * 100;
+
+        // Calculate growth using the latest
+        // available 24 hours of recordings.
+
+        const cutoff =
+            latest.time - DAY;
+
+        const recentPoints = points.filter(
+            point => point.time >= cutoff
+        );
+
+        const first = recentPoints[0];
+
+        const elapsedHours =
+            (latest.time - first.time) / HOUR;
+
+        const gained =
+            latest.views - first.views;
+
+        const hourlyRate =
+            elapsedHours >= 0.5
+                ? gained / elapsedHours
+                : null;
+
+        let countdown =
+            "Collecting data";
+
+        let estimatedDate =
+            "Requires at least 30 minutes of history";
+
+        let rateText =
+            "Collecting growth data";
+
+        let dailyRateText =
+            "—";
+
+        if (
+            Number.isFinite(hourlyRate)
+        ) {
+
+            rateText =
+                Math.round(hourlyRate)
+                    .toLocaleString("en-GB") +
+                " views/hour";
+
+            dailyRateText =
+                Math.round(hourlyRate * 24)
+                    .toLocaleString("en-GB");
+
+        }
+
+        if (
+            hourlyRate !== null &&
+            hourlyRate <= 0
+        ) {
+
+            countdown =
+                "Awaiting growth";
+
+            estimatedDate =
+                "No positive growth recorded";
+
+        } else if (hourlyRate > 0) {
+
+            const hoursRemaining =
+                remaining / hourlyRate;
+
+            const totalMinutes =
+                Math.ceil(hoursRemaining * 60);
+
+            const days =
+                Math.floor(totalMinutes / 1440);
+
+            const hours =
+                Math.floor(
+                    (totalMinutes % 1440) / 60
+                );
+
+            const minutes =
+                totalMinutes % 60;
+
+            countdown =
+                days + "d " +
+                hours + "h " +
+                minutes + "m";
+
+            const eta = new Date(
+                latest.time +
+                hoursRemaining * HOUR
+            );
+
+            estimatedDate =
+                Number.isFinite(eta.getTime())
+                    ? formatDateTime(eta.getTime()) +
+                      " KST"
+                    : "Estimate unavailable";
+
+        }
+
+        const ageMinutes = Math.max(
+            0,
+            Math.floor(
+                (Date.now() - latest.time) / 60000
+            )
+        );
+
+        const staleNote =
+            ageMinutes > 15
+                ? " · Snapshot may be stale"
+                : "";
+
+        element.innerHTML = `
+
+            <div class="milestone-heading">
+                NEXT MILESTONE
+            </div>
+
+            <div class="milestone-target">
+                ${target.toLocaleString("en-GB")}
+            </div>
+
+            <div class="progress-track"
+                 role="progressbar"
+                 aria-label="Milestone progress"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="${progress.toFixed(2)}">
+
+                <div class="progress-fill"
+                     style="width:${progress}%">
+                </div>
+
+            </div>
+
+            <div class="milestone-note">
+                ${progress.toFixed(2)}% of target reached
+            </div>
+
+            <div class="remaining-views">
+                ${remaining.toLocaleString("en-GB")}
+            </div>
+
+            <div class="milestone-note">
+                Views remaining
+            </div>
+
+            <hr class="milestone-divider">
+
+            <div class="milestone-heading">
+                ESTIMATED TIME REMAINING
+            </div>
+
+            <div class="milestone-eta">
+                ${countdown}
+            </div>
+
+            <div class="milestone-note">
+                Estimated achievement:
+                <br>
+                ${estimatedDate}
+            </div>
+
+            <hr class="milestone-divider">
+
+            <div class="milestone-note">
+
+                Average growth:
+                <strong>${rateText}</strong>
+
+                <br>
+
+                Projected daily growth:
+                <strong>${dailyRateText}</strong>
+
+                <br>
+
+                Based on
+                ${elapsedHours.toFixed(1)}
+                hours of recorded growth
+
+                <br>
+
+                API snapshot:
+                ${formatTime(latest.time)} KST
+                ${staleNote}
+
+            </div>
+
+        `;
 
     });
 
@@ -1126,18 +1439,8 @@ function exportCSV() {
 }
 
 // =====================================
-// DASHBOARD CONTROLS
+// FULLSCREEN
 // =====================================
-
-function refreshAll() {
-
-    // Refresh recorded statistics only.
-    // Avoid reloading all Livecounts.io embeds
-    // and generating unnecessary requests.
-
-    loadHistory();
-
-}
 
 async function fullscreen() {
 
@@ -1177,14 +1480,12 @@ function updateClock() {
 
     const currentDay = midnightKST(now);
 
-    // Reset daily statistics when Korea
-    // reaches 12:00 AM.
-
     if (currentDay !== activeDay) {
 
         activeDay = currentDay;
 
         updateStatistics();
+        updateMilestones();
         renderHistoryTable();
         renderChart();
 
