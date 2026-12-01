@@ -196,7 +196,7 @@ svg {
 <div class="section">
     <h2>Daily View History</h2>
     <p class="note">
-        Last 30 completed days · Singapore Time
+        Last 30 completed days · Korea Time
     </p>
 
     <div class="table-wrapper">
@@ -239,23 +239,28 @@ let dailyRows = [];
 let loading = false;
 
 const DAY = 86400000;
-const SGT_OFFSET = 8 * 3600000;
-const TOLERANCE = 90 * 60000;
-
+const KST_OFFSET = 9 * 3600000;
+const TOLERANCE = 15 * 60000;
+    
 const $ = id => document.getElementById(id);
 
 // =====================================
 // DATE AND NUMBER FUNCTIONS
 // =====================================
 
-function midnightSGT(time) {
+function midnightKST(time) {
     return Math.floor(
-        (time + SGT_OFFSET) / DAY
-    ) * DAY - SGT_OFFSET;
+        (time + KST_OFFSET) / DAY
+    ) * DAY - KST_OFFSET;
 }
 
 function dateLabel(time) {
-    return new Date(time + SGT_OFFSET)
+    return new Date(time + KST_OFFSET)
+        .toISOString().slice(0, 10);
+}
+
+function dateLabel(time) {
+    return new Date(time + KST_OFFSET)
         .toISOString().slice(0, 10);
 }
 
@@ -265,7 +270,7 @@ function formatNumber(number) {
     }
 
     return (number > 0 ? "+" : "") +
-        number.toLocaleString("en-SG");
+        number.toLocaleString("en-GB");
 }
 
 function getPoints(id) {
@@ -444,9 +449,9 @@ async function loadHistory() {
                 " videos | " + history.length +
                 " snapshots | Last recorded: " +
                 new Date(latest.time).toLocaleString(
-                    "en-SG",
-                    { timeZone: "Asia/Singapore" }
-                ) + " SGT";
+                    "en-GB",
+                    { timeZone: "Asia/Korea" }
+                ) + " KST";
 
         } else {
 
@@ -484,7 +489,7 @@ function setStat(id, value) {
 
 function updateStatistics() {
 
-    const today = midnightSGT(Date.now());
+    const today = midnightKST(Date.now());
 
     videos.forEach(video => {
 
@@ -494,8 +499,15 @@ function updateStatistics() {
 
         const latest = points[points.length - 1];
 
-        const todayStart =
-            nearestSnapshot(points, today);
+        const todayStart = points.find(point =>
+            point.time >= today &&
+            point.time <= today + TOLERANCE
+        );
+
+        const todayGain =
+            todayStart && latest.time >= todayStart.time
+            ? latest.views - todayStart.views
+            : null;
 
         const yesterdayStart =
             nearestSnapshot(points, today - DAY);
@@ -512,7 +524,7 @@ function updateStatistics() {
 
         setStat(
             "today-" + video.id,
-            difference(todayStart, latest)
+            todayGain
         );
 
         setStat(
@@ -532,11 +544,11 @@ function updateStatistics() {
 
         $("recorded-" + video.id).textContent =
             "Last recorded: " +
-            latest.views.toLocaleString("en-SG") +
+            latest.views.toLocaleString("en-GB") +
             " views | " +
             new Date(latest.time).toLocaleString(
-                "en-SG",
-                { timeZone: "Asia/Singapore" }
+                "en-GB",
+                { timeZone: "Asia/Korea" }
             );
     });
 }
@@ -547,7 +559,7 @@ function updateStatistics() {
 
 function renderHistoryTable() {
 
-    const today = midnightSGT(Date.now());
+    const today = midnightKST(Date.now());
 
     dailyRows = [];
 
@@ -709,7 +721,7 @@ function renderChart() {
 function exportCSV() {
 
     const header =
-        ["Date (SGT)", ...videos.map(v => v.name)]
+        ["Date (KST)", ...videos.map(v => v.name)]
         .join(",");
 
     const rows = dailyRows.map(row =>
@@ -772,9 +784,9 @@ function updateClock() {
 
     $("clock").textContent =
         new Date().toLocaleString(
-            "en-SG",
-            { timeZone: "Asia/Singapore" }
-        ) + " SGT";
+            "en-GB",
+            { timeZone: "Asia/Korea" }
+        ) + " KST";
 }
 
 // =====================================
@@ -788,7 +800,7 @@ loadHistory();
 setInterval(updateClock, 1000);
 
 // Refresh historical statistics every 5 minutes
-setInterval(loadHistory, 300000);
+setInterval(loadHistory, 60000);
 
 </script>
 
