@@ -818,5 +818,46 @@
         "comments": 3094
       }
     }
+  },
+  {
+    "timestamp": "2026-12-01T02:25:22.098Z",
+    "videos": {
+      "RMVoGqYkr1A": {
+        "name": "SNOWMAN",
+        "views": 630664,
+        "likes": 30836,
+        "comments": 1901
+      },
+      "1rAos7HClwI": {
+        "name": "REDRED",
+        "views": 7959790,
+        "likes": 170466,
+        "comments": 5099
+      },
+      "ra27BWdRpm4": {
+        "name": "EVERY SECOND",
+        "views": 3299817,
+        "likes": 110340,
+        "comments": 7481
+      },
+      "1_xtXJQZgM8": {
+        "name": "THATS A NO NO",
+        "views": 727525,
+        "likes": 14872,
+        "comments": 612
+      },
+      "QQNvQswB0j8": {
+        "name": "CLOSE TO YOU",
+        "views": 2298967,
+        "likes": 29656,
+        "comments": 1251
+      },
+      "M_Ed0Yc3AVQ": {
+        "name": "LEMON",
+        "views": 2416962,
+        "likes": 47412,
+        "comments": 3094
+      }
+    }
   }
 ]
