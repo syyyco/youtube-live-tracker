@@ -2,7 +2,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport"
       content="width=device-width, initial-scale=1">
@@ -18,7 +17,7 @@
 body {
     margin: 0;
     min-height: 100vh;
-    padding: 30px;
+    padding: 25px;
     background: #0f1117;
     color: white;
     font-family: 'Segoe UI', Arial, sans-serif;
@@ -29,15 +28,8 @@ body {
 
 .container {
     width: 100%;
-    max-width: 950px;
+    max-width: 850px;
     text-align: center;
-}
-
-.live {
-    color: #4ade80;
-    font-size: 12px;
-    letter-spacing: 3px;
-    margin-bottom: 25px;
 }
 
 h1 {
@@ -47,15 +39,9 @@ h1 {
 }
 
 h2 {
-    font-size: 25px;
+    font-size: 24px;
     font-weight: 500;
-    margin: 15px 0;
-}
-
-.subtitle {
-    color: #9ca3af;
-    font-size: 15px;
-    line-height: 1.8;
+    margin: 12px 0;
 }
 
 #clock {
@@ -68,14 +54,14 @@ h2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 25px;
-    margin: 45px 0;
+    margin: 35px 0;
 }
 
 .platform {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 40px 25px;
+    padding: 35px 25px;
     border-radius: 24px;
     text-decoration: none;
     color: white;
@@ -84,7 +70,7 @@ h2 {
 }
 
 .platform:hover {
-    transform: translateY(-6px);
+    transform: translateY(-5px);
 }
 
 .youtube {
@@ -108,25 +94,11 @@ h2 {
 .logo {
     width: 75px;
     height: 75px;
-    margin-bottom: 15px;
+    margin-bottom: 10px;
 }
 
 .platform h3 {
-    font-size: 30px;
-    margin: 10px 0;
-}
-
-.description {
-    color: #b0b0b0;
-    font-size: 14px;
-    line-height: 1.8;
-    flex: 1;
-}
-
-.features {
-    color: #9ca3af;
-    font-size: 12px;
-    line-height: 2;
+    font-size: 28px;
     margin: 15px 0 25px;
 }
 
@@ -149,29 +121,47 @@ h2 {
 }
 
 footer {
-    border-top: 1px solid #303747;
-    padding-top: 25px;
     color: #888;
     font-size: 12px;
-    line-height: 1.8;
+    padding-top: 20px;
+    border-top: 1px solid #303747;
 }
 
 @media (max-width: 600px) {
 
     body {
-        padding: 25px 18px;
-    }
-
-    .platforms {
-        grid-template-columns: 1fr;
+        padding: 20px;
     }
 
     h1 {
         letter-spacing: 7px;
     }
 
+    h2 {
+        font-size: 20px;
+    }
+
+    .platforms {
+        gap: 12px;
+    }
+
     .platform {
-        padding: 30px 20px;
+        padding: 25px 12px;
+        border-radius: 16px;
+    }
+
+    .logo {
+        width: 55px;
+        height: 55px;
+    }
+
+    .platform h3 {
+        font-size: 21px;
+    }
+
+    .button {
+        font-size: 12px;
+        padding: 12px 8px;
     }
 
 }
@@ -183,10 +173,6 @@ footer {
 
 <main class="container">
 
-    <div class="live">
-        ● STREAMING GOAL TRACKER
-    </div>
-
     <h1>RYUJIN</h1>
 
     <h2>Streaming Goal Tracker</h2>
@@ -195,13 +181,14 @@ footer {
 
     <div class="platforms">
 
-        <!-- YOUTUBE TRACKER -->
+        <!-- YOUTUBE -->
 
         <a href="youtube.html"
            class="platform youtube">
 
             <svg class="logo"
-                 viewBox="0 0 64 64">
+                 viewBox="0 0 64 64"
+                 aria-hidden="true">
 
                 <rect
                     x="2"
@@ -221,36 +208,20 @@ footer {
 
             <h3>YouTube</h3>
 
-            <p class="description">
-                Track RYUJIN's YouTube views
-                and upcoming milestones.
-            </p>
-
-            <div class="features">
-
-                Live View Counters
-                <br>
-                Daily View Increments
-                <br>
-                Milestone Countdown
-                <br>
-                Historical Statistics
-
-            </div>
-
             <div class="button">
-                View YouTube Tracker →
+                View Tracker →
             </div>
 
         </a>
 
-        <!-- SPOTIFY TRACKER -->
+        <!-- SPOTIFY -->
 
         <a href="spotify.html"
            class="platform spotify">
 
             <svg class="logo"
-                 viewBox="0 0 64 64">
+                 viewBox="0 0 64 64"
+                 aria-hidden="true">
 
                 <circle
                     cx="32"
@@ -273,25 +244,8 @@ footer {
 
             <h3>Spotify</h3>
 
-            <p class="description">
-                Monitor RYUJIN's Spotify streams
-                and streaming goals.
-            </p>
-
-            <div class="features">
-
-                Total Stream Counts
-                <br>
-                Daily Stream Increments
-                <br>
-                Milestone Predictions
-                <br>
-                Historical Statistics
-
-            </div>
-
             <div class="button">
-                View Spotify Tracker →
+                View Tracker →
             </div>
 
         </a>
@@ -299,17 +253,7 @@ footer {
     </div>
 
     <footer>
-
-        RYUJIN Streaming Goal Tracker
-
-        <br>
-
-        Fan-made website · Korea Standard Time
-
-        <br>
-
-        by @thinkaboutryu
-
+        by @thinkaboutryu · Korea Standard Time
     </footer>
 
 </main>
