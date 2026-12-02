@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<title>RYUJIN Streaming Goal Tracker</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 30px;
+    background: #0f1117;
+    color: white;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 950px;
+    text-align: center;
+}
+
+.live {
+    color: #4ade80;
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-size: clamp(40px, 8vw, 76px);
+    letter-spacing: 12px;
+    margin: 0;
+}
+
+h2 {
+    font-size: 25px;
+    font-weight: 500;
+    margin: 15px 0;
+}
+
+.subtitle {
+    color: #9ca3af;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+#clock {
+    color: #9ca3af;
+    font-size: 13px;
+    margin: 20px 0;
+}
+
+.platforms {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin: 45px 0;
+}
+
+.platform {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 25px;
+    border-radius: 24px;
+    text-decoration: none;
+    color: white;
+    transition: transform 0.25s,
+                box-shadow 0.25s;
+}
+
+.platform:hover {
+    transform: translateY(-6px);
+}
+
+.youtube {
+    background: #20191e;
+    border: 1px solid #ef4444;
+}
+
+.youtube:hover {
+    box-shadow: 0 0 30px #ef444433;
+}
+
+.spotify {
+    background: #15251c;
+    border: 1px solid #1ed760;
+}
+
+.spotify:hover {
+    box-shadow: 0 0 30px #1ed76033;
+}
+
+.logo {
+    width: 75px;
+    height: 75px;
+    margin-bottom: 15px;
+}
+
+.platform h3 {
+    font-size: 30px;
+    margin: 10px 0;
+}
+
+.description {
+    color: #b0b0b0;
+    font-size: 14px;
+    line-height: 1.8;
+    flex: 1;
+}
+
+.features {
+    color: #9ca3af;
+    font-size: 12px;
+    line-height: 2;
+    margin: 15px 0 25px;
+}
+
+.button {
+    width: 100%;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.youtube .button {
+    background: #dc2626;
+    color: white;
+}
+
+.spotify .button {
+    background: #1ed760;
+    color: #121212;
+}
+
+footer {
+    border-top: 1px solid #303747;
+    padding-top: 25px;
+    color: #888;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 25px 18px;
+    }
+
+    .platforms {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        letter-spacing: 7px;
+    }
+
+    .platform {
+        padding: 30px 20px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <div class="live">
+        ● STREAMING GOAL TRACKER
+    </div>
+
+    <h1>RYUJIN</h1>
+
+    <h2>Streaming Goal Tracker</h2>
+
+    <p class="subtitle">
+        Every stream counts.
+        Every milestone matters.
+    </p>
+
+    <p id="clock"></p>
+
+    <div class="platforms">
+
+        <!-- YOUTUBE TRACKER -->
+
+        <a href="youtube.html"
+           class="platform youtube">
+
+            <svg class="logo"
+                 viewBox="0 0 64 64">
+
+                <rect
+                    x="2"
+                    y="10"
+                    width="60"
+                    height="44"
+                    rx="13"
+                    fill="#FF0000"
+                />
+
+                <polygon
+                    points="26,21 26,43 44,32"
+                    fill="white"
+                />
+
+            </svg>
+
+            <h3>YouTube</h3>
+
+            <p class="description">
+                Track RYUJIN's YouTube views
+                and upcoming milestones.
+            </p>
+
+            <div class="features">
+
+                Live View Counters
+                <br>
+                Daily View Increments
+                <br>
+                Milestone Countdown
+                <br>
+                Historical Statistics
+
+            </div>
+
+            <div class="button">
+                View YouTube Tracker →
+            </div>
+
+        </a>
+
+        <!-- SPOTIFY TRACKER -->
+
+        <a href="spotify.html"
+           class="platform spotify">
+
+            <svg class="logo"
+                 viewBox="0 0 64 64">
+
+                <circle
+                    cx="32"
+                    cy="32"
+                    r="31"
+                    fill="#1ED760"
+                />
+
+                <path
+                    d="M15 24 Q33 17 49 27
+                       M18 33 Q33 27 46 35
+                       M21 41 Q33 36 43 43"
+                    fill="none"
+                    stroke="#121212"
+                    stroke-width="4.5"
+                    stroke-linecap="round"
+                />
+
+            </svg>
+
+            <h3>Spotify</h3>
+
+            <p class="description">
+                Monitor RYUJIN's Spotify streams
+                and streaming goals.
+            </p>
+
+            <div class="features">
+
+                Total Stream Counts
+                <br>
+                Daily Stream Increments
+                <br>
+                Milestone Predictions
+                <br>
+                Historical Statistics
+
+            </div>
+
+            <div class="button">
+                View Spotify Tracker →
+            </div>
+
+        </a>
+
+    </div>
+
+    <footer>
+
+        RYUJIN Streaming Goal Tracker
+
+        <br>
+
+        Fan-made website · Korea Standard Time
+
+        <br>
+
+        Not affiliated with YouTube,
+        Spotify or JYP Entertainment.
+
+    </footer>
+
+</main>
+
+<script>
+
+function updateClock() {
+
+    document.getElementById("clock").textContent =
+        new Date().toLocaleString("en-GB", {
+            timeZone: "Asia/Seoul",
+            hour12: false
+        }) + " KST";
+
+}
+
+updateClock();
+
+setInterval(updateClock, 1000);
+
+</script>
+
+</body>
+</html>
