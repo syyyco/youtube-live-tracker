@@ -89,7 +89,7 @@ button:hover, a.btn:hover {
     display: grid;
     grid-template-columns:
         repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-    gap: 14px;
+    gap: 16px;
 }
 
 .card, .section {
@@ -102,6 +102,28 @@ button:hover, a.btn:hover {
 
 .card h2 {
     overflow-wrap: anywhere;
+}
+
+/* AUTOMATIC YOUTUBE THUMBNAILS */
+
+.thumbnail-link {
+    display: block;
+    overflow: hidden;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    background: #11141c;
+}
+
+.thumbnail {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.thumbnail-link:hover .thumbnail {
+    transform: scale(1.04);
 }
 
 .total {
@@ -301,7 +323,7 @@ a {
     <summary>Daily growth chart</summary>
 
     <p class="muted">
-        Completed KST days · Approximate midnight baselines
+        Completed KST days
     </p>
 
     <select id="chartVideo"
@@ -324,12 +346,11 @@ a {
 
 <footer class="muted">
 
-    YouTube Data API · Optional Livecounts.io counters · KST
+    YouTube Data API · Livecounts.io · KST
 
     <br>
 
-    Estimates use recorded growth.
-    Missing baselines are not treated as zero.
+    Milestone predictions are estimates.
 
 </footer>
 
@@ -346,7 +367,7 @@ const BASE_URL =
     "youtube-live-tracker/main/";
 
 // ==========================================
-// EDIT YOUR VIDEO LIST AND SEQUENCE HERE
+// EDIT VIDEO LIST AND SEQUENCE HERE
 // ==========================================
 
 const videos = [
@@ -553,10 +574,13 @@ function escape(s) {
 }
 
 // ==========================================
-// CREATE COMPACT VIDEO CARDS
+// CREATE VIDEO CARDS WITH THUMBNAILS
 // ==========================================
 
 function renderCards() {
+
+    $("dashboard").replaceChildren();
+    $("chartVideo").replaceChildren();
 
     for (const v of videos) {
 
@@ -568,6 +592,19 @@ function renderCards() {
         card.className = "card";
 
         card.innerHTML = `
+
+            <a class="thumbnail-link"
+               href="https://www.youtube.com/watch?v=${id}"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                <img class="thumbnail"
+                     src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"
+                     alt="${escape(v.name)}"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'">
+
+            </a>
 
             <h2>${escape(v.name)}</h2>
 
@@ -762,7 +799,7 @@ function setGain(id, key, value) {
 }
 
 // ==========================================
-// CALCULATE DAILY INCREMENTS AND MILESTONES
+// DAILY INCREMENTS AND MILESTONES
 // ==========================================
 
 function update() {
@@ -784,8 +821,6 @@ function update() {
 
         const first = today[0];
 
-        // Today's increment
-
         setGain(
             id,
             "today",
@@ -800,7 +835,7 @@ function update() {
             first
                 ? (
                     first.time - t <= TOL
-                    ? "Today (approx. midnight KST)"
+                    ? "Today (KST)"
                     : "Since " +
                       shortTime(first.time) +
                       " KST"
@@ -820,8 +855,6 @@ function update() {
                 : "Waiting for today's baseline"
         );
 
-        // Yesterday's increment
-
         setGain(
             id,
             "yesterday",
@@ -833,15 +866,11 @@ function update() {
 
         if (!last) continue;
 
-        // Latest recorded views
-
         set(
             id,
             "total",
             num(last.views)
         );
-
-        // Rolling 7-day increment
 
         setGain(
             id,
@@ -851,8 +880,6 @@ function update() {
                 last
             )
         );
-
-        // Rolling 30-day increment
 
         setGain(
             id,
@@ -871,7 +898,7 @@ function update() {
             " KST"
         );
 
-        // Automatic next milestone
+        // Automatic milestone
 
         const step =
             v.milestone || 100000;
@@ -1209,7 +1236,7 @@ function renderChart() {
 }
 
 // ==========================================
-// LOAD RECORDED GITHUB DATA
+// LOAD GITHUB DATA
 // ==========================================
 
 async function loadHistory() {
@@ -1427,11 +1454,7 @@ clock();
 
 loadHistory();
 
-// Update clock every second.
-
 setInterval(clock, 1000);
-
-// Refresh recorded statistics every minute.
 
 setInterval(loadHistory, 60000);
 
