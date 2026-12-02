@@ -1,0 +1,42 @@
+
+name: Spotify Stream Tracker
+
+on:
+  schedule:
+    - cron: '12 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: spotify-tracker
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Record Spotify streams
+        run: node spotify-tracker.js
+
+      - name: Save Spotify history
+        run: |
+          git config user.name "Spotify Tracker"
+          git config user.email "tracker@users.noreply.github.com"
+          git add spotify-history.json
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Spotify stream counts"
+            git pull --rebase
+            git push
+          fi
