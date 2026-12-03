@@ -163,7 +163,7 @@ async function trackViews() {
             "https://www.googleapis.com/youtube/v3/videos"
         );
 
-        url.searchParams.set("part", "statistics");
+        url.searchParams.set("part", "snippet,statistics");
         url.searchParams.set("id", ids);
         url.searchParams.set("key", API_KEY);
 
