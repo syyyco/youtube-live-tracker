@@ -8,16 +8,57 @@
 
 <style>
 
+/* ==========================================
+   THEME SETTINGS
+   ========================================== */
+
+:root {
+    color-scheme: dark;
+
+    --background: #0f1117;
+    --surface: #1b1e28;
+    --surface-secondary: #11141c;
+    --text: #f5f5f7;
+    --muted: #a0a6b4;
+    --border: #303747;
+    --button: #292e3b;
+    --button-hover: #383e4b;
+    --progress: #343946;
+    --green: #1ed760;
+    --red: #fb7185;
+    --amber: #fbbf24;
+    --summary: #c4cad5;
+}
+
+body.light {
+    color-scheme: light;
+
+    --background: #f3f4f6;
+    --surface: #ffffff;
+    --surface-secondary: #f1f5f9;
+    --text: #172033;
+    --muted: #64748b;
+    --border: #dfe3e8;
+    --button: #ffffff;
+    --button-hover: #e5e7eb;
+    --progress: #e5e7eb;
+    --green: #15803d;
+    --red: #dc2626;
+    --amber: #a16207;
+    --summary: #475569;
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    background: #0f1117;
-    color: #f5f5f7;
+    background: var(--background);
+    color: var(--text);
     font: 15px 'Segoe UI', Arial, sans-serif;
     padding: 24px;
+    transition: background 0.25s, color 0.25s;
 }
 
 main {
@@ -46,21 +87,23 @@ p {
 }
 
 .muted, small {
-    color: #a0a6b4;
+    color: var(--muted);
     font-size: 12px;
 }
 
 .green {
-    color: #1ed760;
+    color: var(--green);
 }
 
 .negative {
-    color: #fb7185;
+    color: var(--red);
 }
 
 .amber {
-    color: #fbbf24;
+    color: var(--amber);
 }
+
+/* NAVIGATION */
 
 nav {
     display: flex;
@@ -71,9 +114,9 @@ nav {
 }
 
 button, a.btn, select {
-    background: #292e3b;
-    color: white;
-    border: 1px solid #383e4b;
+    background: var(--button);
+    color: var(--text);
+    border: 1px solid var(--border);
     border-radius: 8px;
     padding: 9px 14px;
     text-decoration: none;
@@ -82,19 +125,42 @@ button, a.btn, select {
 }
 
 button:hover, a.btn:hover {
-    background: #383e4b;
+    background: var(--button-hover);
 }
+
+/* SORTING */
+
+.sort-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.sort-toolbar label {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+#sortTracks {
+    min-width: 190px;
+}
+
+/* SONG CARDS */
 
 #dashboard {
     display: grid;
     grid-template-columns:
         repeat(auto-fit, minmax(min(100%, 340px), 1fr));
     gap: 16px;
+    align-items: start;
 }
 
 .card, .section {
-    background: #1b1e28;
-    border: 1px solid #303747;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 15px;
     padding: 18px;
     min-width: 0;
@@ -112,8 +178,12 @@ button:hover, a.btn:hover {
     aspect-ratio: 1;
     object-fit: cover;
     border-radius: 10px;
-    background: #11141c;
+    background: var(--surface-secondary);
     display: block;
+}
+
+.album-cover[hidden] {
+    display: none;
 }
 
 .album-link {
@@ -148,15 +218,31 @@ button:hover, a.btn:hover {
     font-weight: 700;
 }
 
+/* GROWTH COMPARISON */
+
+.trend {
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 8px;
+    line-height: 1.6;
+}
+
+.trend-note {
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+/* MILESTONE */
+
 .goal {
-    border-top: 1px solid #303747;
+    border-top: 1px solid var(--border);
     margin-top: 14px;
     padding-top: 12px;
 }
 
 .bar {
     height: 7px;
-    background: #343946;
+    background: var(--progress);
     border-radius: 8px;
     overflow: hidden;
     margin: 10px 0;
@@ -164,25 +250,27 @@ button:hover, a.btn:hover {
 
 .fill {
     height: 100%;
-    background: #1ed760;
+    background: var(--green);
     width: 0;
     transition: width 0.4s;
 }
 
+/* EXPANDABLE STATISTICS */
+
 details {
     margin-top: 14px;
-    border-top: 1px solid #303747;
+    border-top: 1px solid var(--border);
     padding-top: 12px;
 }
 
 summary {
     cursor: pointer;
-    color: #c4cad5;
+    color: var(--summary);
     font-size: 13px;
 }
 
 summary:hover {
-    color: white;
+    color: var(--text);
 }
 
 .stats {
@@ -193,7 +281,7 @@ summary:hover {
 }
 
 .stat {
-    background: #11141c;
+    background: var(--surface-secondary);
     padding: 10px;
     border-radius: 8px;
 }
@@ -203,6 +291,8 @@ summary:hover {
     margin-top: 5px;
     font-size: 16px;
 }
+
+/* HISTORY AND CHARTS */
 
 .section {
     margin-top: 16px;
@@ -227,7 +317,7 @@ table {
 td, th {
     padding: 10px;
     text-align: right;
-    border-bottom: 1px solid #303747;
+    border-bottom: 1px solid var(--border);
 }
 
 td:first-child, th:first-child {
@@ -239,6 +329,14 @@ svg {
     height: auto;
 }
 
+svg text {
+    fill: var(--muted);
+}
+
+svg line {
+    stroke: var(--border);
+}
+
 footer {
     text-align: center;
     margin: 24px 0;
@@ -246,8 +344,10 @@ footer {
 }
 
 a {
-    color: #1ed760;
+    color: var(--green);
 }
+
+/* MOBILE */
 
 @media (max-width: 500px) {
 
@@ -269,6 +369,15 @@ a {
 
     .album-header {
         gap: 12px;
+    }
+
+    .sort-toolbar {
+        justify-content: space-between;
+    }
+
+    #sortTracks {
+        flex: 1;
+        min-width: 0;
     }
 
 }
@@ -314,9 +423,39 @@ a {
             Full screen
         </button>
 
+        <button id="themeButton"
+                onclick="toggleTheme()">
+            ☀ Light mode
+        </button>
+
     </nav>
 
 </header>
+
+<div class="sort-toolbar">
+
+    <label for="sortTracks">
+        Sort by
+    </label>
+
+    <select id="sortTracks"
+            onchange="changeSort()">
+
+        <option value="streams">
+            Most streams
+        </option>
+
+        <option value="growth">
+            Highest daily growth
+        </option>
+
+        <option value="closest">
+            Closest to goal
+        </option>
+
+    </select>
+
+</div>
 
 <div id="dashboard"></div>
 
@@ -338,7 +477,9 @@ a {
 
 <details class="section">
 
-    <summary>Daily stream history · Last 30 days</summary>
+    <summary>
+        Daily stream history · Last 30 days
+    </summary>
 
     <div class="tablewrap">
         <table id="historyTable"></table>
@@ -386,8 +527,73 @@ let loading = false;
 let previousConfig = "";
 
 const artworkCache = new Map();
+const pointCache = new Map();
+const dailyCache = new Map();
+const sortData = new Map();
 
 let activeDay = midnight(Date.now());
+
+// ==========================================
+// VISITOR PREFERENCES
+// ==========================================
+
+function readPreference(key, fallback) {
+
+    try {
+        return localStorage.getItem(key)
+            || fallback;
+    } catch {
+        return fallback;
+    }
+
+}
+
+function savePreference(key, value) {
+
+    try {
+        localStorage.setItem(key, value);
+    } catch {
+        // Continue without browser storage.
+    }
+
+}
+
+// ==========================================
+// LIGHT AND DARK MODE
+// ==========================================
+
+function applyTheme(theme) {
+
+    const light = theme === "light";
+
+    document.body.classList.toggle(
+        "light",
+        light
+    );
+
+    $("themeButton").textContent =
+        light
+            ? "☾ Dark mode"
+            : "☀ Light mode";
+
+}
+
+function toggleTheme() {
+
+    const light =
+        document.body.classList.contains("light");
+
+    const nextTheme =
+        light ? "dark" : "light";
+
+    savePreference(
+        "ryujin-theme",
+        nextTheme
+    );
+
+    applyTheme(nextTheme);
+
+}
 
 // ==========================================
 // DATE AND NUMBER FUNCTIONS
@@ -491,17 +697,13 @@ async function loadArtwork(track, image) {
         );
 
         if (!response.ok) {
-
             throw Error("Artwork unavailable");
-
         }
 
         const data = await response.json();
 
         if (!data.thumbnail_url) {
-
             throw Error("No album artwork");
-
         }
 
         artworkCache.set(
@@ -509,8 +711,7 @@ async function loadArtwork(track, image) {
             data.thumbnail_url
         );
 
-        image.src =
-            data.thumbnail_url;
+        image.src = data.thumbnail_url;
 
     } catch (error) {
 
@@ -526,64 +727,80 @@ async function loadArtwork(track, image) {
 }
 
 // ==========================================
-// RECORDED STREAM DATA
+// OPTIMISED HISTORY LOOKUP
 // ==========================================
+
+function rebuildCache() {
+
+    pointCache.clear();
+    dailyCache.clear();
+
+    for (const snapshot of history) {
+
+        for (const [id, record] of
+            Object.entries(snapshot.tracks || {})) {
+
+            if (!Number.isFinite(record?.streams)) {
+                continue;
+            }
+
+            if (!pointCache.has(id)) {
+                pointCache.set(id, []);
+            }
+
+            if (!dailyCache.has(id)) {
+                dailyCache.set(id, new Map());
+            }
+
+            const point = {
+                time: snapshot.time,
+                streams: record.streams
+            };
+
+            pointCache.get(id).push(point);
+
+            dailyCache.get(id).set(
+                day(point.time),
+                point
+            );
+
+        }
+
+    }
+
+}
 
 function points(id) {
 
-    return history
-        .filter(s =>
-            Number.isFinite(
-                s.tracks?.[id]?.streams
-            )
-        )
-        .map(s => ({
-            time: s.time,
-            streams: s.tracks[id].streams
-        }));
+    return pointCache.get(id) || [];
 
 }
 
 function dailyPoints(id) {
 
-    const days = new Map();
-
-    for (const point of points(id)) {
-
-        days.set(
-            day(point.time),
-            point
-        );
-
-    }
-
-    return [...days.values()]
-        .sort((a, b) => a.time - b.time);
+    return [
+        ...(dailyCache.get(id)?.values() || [])
+    ];
 
 }
 
 function dailyGain(id, date) {
 
-    const daily = dailyPoints(id);
+    const daily = dailyCache.get(id);
 
-    const index = daily.findIndex(
-        p => day(p.time) === date
+    if (!daily) return null;
+
+    const current = daily.get(date);
+
+    if (!current) return null;
+
+    const previousDate = day(
+        current.time - D
     );
 
-    if (index < 1) return null;
+    const previous = daily.get(previousDate);
 
-    const current = daily[index];
-
-    const previous = daily[index - 1];
-
-    if (
-        day(previous.time) !==
-        day(current.time - D)
-    ) {
-
-        return null;
-
-    }
+    if (!previous) return null;
 
     return current.streams -
            previous.streams;
@@ -592,21 +809,26 @@ function dailyGain(id, date) {
 
 function nearest(p, target) {
 
-    return p.reduce((best, point) =>
+    return p.reduce((best, point) => {
 
-        Math.abs(point.time - target) <= 2 * H &&
+        const distance =
+            Math.abs(point.time - target);
 
-        (
+        if (distance > 2 * H) {
+            return best;
+        }
+
+        if (
             !best ||
-            Math.abs(point.time - target) <
+            distance <
             Math.abs(best.time - target)
-        )
+        ) {
+            return point;
+        }
 
-        ? point : best,
+        return best;
 
-        null
-
-    );
+    }, null);
 
 }
 
@@ -635,6 +857,7 @@ function renderCards() {
             document.createElement("article");
 
         card.className = "card";
+        card.id = "card-" + id;
 
         card.innerHTML = `
 
@@ -668,13 +891,22 @@ function renderCards() {
 
             <div class="row">
 
-                <strong class="gain green"
+                <strong class="gain"
                         id="today-${id}">
                     Pending
                 </strong>
 
                 <small>Today (KST)</small>
 
+            </div>
+
+            <div class="trend muted"
+                 id="trend-${id}">
+                Pending comparison
+            </div>
+
+            <div class="trend-note muted"
+                 id="trend-note-${id}">
             </div>
 
             <div class="goal">
@@ -807,6 +1039,209 @@ function setGain(id, key, value) {
 }
 
 // ==========================================
+// SORTING
+// ==========================================
+
+function changeSort() {
+
+    savePreference(
+        "ryujin-spotify-sort",
+        $("sortTracks").value
+    );
+
+    sortCards();
+
+}
+
+function sortCards() {
+
+    const mode = $("sortTracks").value;
+
+    const ranked = tracks.map((track, index) => ({
+
+        id: track.id,
+
+        index,
+
+        ...(sortData.get(track.id) || {
+            streams: null,
+            growth: null,
+            closest: null
+        })
+
+    }));
+
+    ranked.sort((a, b) => {
+
+        const av = a[mode];
+        const bv = b[mode];
+
+        if (
+            !Number.isFinite(av) &&
+            !Number.isFinite(bv)
+        ) {
+            return a.index - b.index;
+        }
+
+        if (!Number.isFinite(av)) return 1;
+        if (!Number.isFinite(bv)) return -1;
+
+        const result =
+            mode === "closest"
+                ? av - bv
+                : bv - av;
+
+        return result || a.index - b.index;
+
+    });
+
+    const dashboard = $("dashboard");
+
+    ranked.forEach((track, index) => {
+
+        const card = $("card-" + track.id);
+
+        if (
+            card &&
+            dashboard.children[index] !== card
+        ) {
+
+            dashboard.insertBefore(
+                card,
+                dashboard.children[index] || null
+            );
+
+        }
+
+    });
+
+}
+
+// ==========================================
+// GROWTH VS PREVIOUS COMPLETED DAY
+// ==========================================
+
+function updateGrowthComparison(id) {
+
+    const element = $("trend-" + id);
+
+    const note = $("trend-note-" + id);
+
+    element.className = "trend muted";
+
+    element.textContent =
+        "Pending comparison";
+
+    element.removeAttribute("title");
+
+    note.textContent = "";
+
+    // Spotify publishes counts in batches.
+    // Compare the two latest completed KST days.
+
+    const yesterday =
+        day(Date.now() - D);
+
+    const dayBefore =
+        day(Date.now() - 2 * D);
+
+    const latestGrowth =
+        dailyGain(id, yesterday);
+
+    const previousGrowth =
+        dailyGain(id, dayBefore);
+
+    if (
+        !Number.isFinite(latestGrowth) ||
+        !Number.isFinite(previousGrowth)
+    ) {
+
+        note.textContent =
+            "Waiting for completed daily records";
+
+        return;
+
+    }
+
+    if (
+        latestGrowth < 0 ||
+        previousGrowth < 0
+    ) {
+
+        note.textContent =
+            "Stream count correction detected";
+
+        return;
+
+    }
+
+    if (previousGrowth === 0) {
+
+        if (latestGrowth > 0) {
+
+            element.className = "trend green";
+
+            element.textContent =
+                "↑ Growth resumed";
+
+        } else {
+
+            element.textContent =
+                "— No change";
+
+        }
+
+    } else {
+
+        const percentage =
+            (
+                (latestGrowth - previousGrowth) /
+                previousGrowth
+            ) * 100;
+
+        if (Math.abs(percentage) < 0.05) {
+
+            element.textContent =
+                "— 0.0% daily growth change";
+
+        } else if (percentage > 0) {
+
+            element.className =
+                "trend green";
+
+            element.textContent =
+                "↑ " +
+                percentage.toFixed(1) +
+                "% daily growth";
+
+        } else {
+
+            element.className =
+                "trend negative";
+
+            element.textContent =
+                "↓ " +
+                Math.abs(percentage).toFixed(1) +
+                "% daily growth";
+
+        }
+
+    }
+
+    note.textContent =
+        yesterday + " vs " + dayBefore;
+
+    element.title =
+        yesterday + ": " +
+        gain(latestGrowth) +
+        " streams | " +
+        dayBefore + ": " +
+        gain(previousGrowth) +
+        " streams";
+
+}
+
+// ==========================================
 // DAILY STREAMS AND MILESTONES
 // ==========================================
 
@@ -817,6 +1252,8 @@ function update() {
     const yesterday =
         day(Date.now() - D);
 
+    sortData.clear();
+
     for (const track of tracks) {
 
         const id = track.id;
@@ -825,10 +1262,13 @@ function update() {
 
         const last = p.at(-1);
 
+        const todayGrowth =
+            dailyGain(id, today);
+
         setGain(
             id,
             "today",
-            dailyGain(id, today)
+            todayGrowth
         );
 
         setGain(
@@ -837,7 +1277,33 @@ function update() {
             dailyGain(id, yesterday)
         );
 
-        if (!last) continue;
+        updateGrowthComparison(id);
+
+        if (!last) {
+
+            sortData.set(id, {
+                streams: null,
+                growth: null,
+                closest: null
+            });
+
+            set(id, "total", "Pending");
+            setGain(id, "week", null);
+            setGain(id, "month", null);
+            set(id, "rate", "Pending");
+            set(id, "days", "0");
+            set(id, "percent", "Pending");
+            set(id, "target", "—");
+            set(id, "remaining", "—");
+            set(id, "eta", "—");
+            set(id, "estimate", "");
+            set(id, "recorded", "Waiting for data");
+
+            $("bar-" + id).style.width = "0%";
+
+            continue;
+
+        }
 
         set(
             id,
@@ -879,7 +1345,7 @@ function update() {
             " KST"
         );
 
-        // Automatic milestone
+        // Automatic next milestone
 
         const step =
             Number.isFinite(track.milestone) &&
@@ -919,7 +1385,19 @@ function update() {
         $("bar-" + id).style.width =
             percent + "%";
 
-        // Rolling seven-day growth
+        // Store values for sorting.
+
+        sortData.set(id, {
+
+            streams: last.streams,
+
+            growth: todayGrowth,
+
+            closest: left
+
+        });
+
+        // Rolling seven-day growth rate
 
         const start = p.find(point =>
             point.time >= last.time - 7 * D
@@ -944,6 +1422,8 @@ function update() {
                     : Math.round(rate)
             )
         );
+
+        // Milestone prediction
 
         let eta =
             "Collecting data";
@@ -981,11 +1461,7 @@ function update() {
 
         }
 
-        set(
-            id,
-            "eta",
-            eta
-        );
+        set(id, "eta", eta);
 
         set(
             id,
@@ -993,10 +1469,17 @@ function update() {
             note +
             " · Based on " +
             elapsedDays.toFixed(1) +
-            " days of recorded growth"
+            " days of recorded growth" +
+            (
+                Date.now() - last.time > 2 * H
+                ? " · Snapshot may be stale"
+                : ""
+            )
         );
 
     }
+
+    sortCards();
 
 }
 
@@ -1078,6 +1561,8 @@ function renderChart() {
         track.id === $("chartTrack").value
     ) + 1;
 
+    if (idx === 0) return;
+
     const data =
         [...rows].reverse();
 
@@ -1100,9 +1585,11 @@ function renderChart() {
     const min =
         Math.min(0, ...vals);
 
+    const range =
+        max - min || 1;
+
     const y = n =>
-        15 + (max - n) /
-        (max - min || 1) * 170;
+        15 + (max - n) / range * 170;
 
     let svg = `
         <svg viewBox="0 0 800 225"
@@ -1122,14 +1609,12 @@ function renderChart() {
                 x2="790"
                 y1="${y(n)}"
                 y2="${y(n)}"
-                stroke="#343946"
             />
 
             <text
                 x="68"
                 y="${y(n) + 4}"
                 text-anchor="end"
-                fill="#a0a6b4"
                 font-size="11"
             >
                 ${num(Math.round(n))}
@@ -1157,9 +1642,9 @@ function renderChart() {
                         1,
                         Math.abs(y(n) - y(0))
                     )}"
-                    fill="${n < 0
-                        ? "#fb7185"
-                        : "#1ed760"}"
+                    style="fill:var(${n < 0
+                        ? "--red"
+                        : "--green"})"
                 >
 
                     <title>
@@ -1179,7 +1664,6 @@ function renderChart() {
                 <text
                     x="${x}"
                     y="210"
-                    fill="#a0a6b4"
                     font-size="10"
                 >
                     ${r[0].slice(5)}
@@ -1254,22 +1738,22 @@ async function loadData() {
         }
 
         const newTracks = config.filter(track =>
+            track &&
             /^[a-zA-Z0-9]{22}$/.test(track.id)
         );
 
         const configString =
             JSON.stringify(newTracks);
 
-        // Rebuild cards only when song list changes.
-        // This preserves expanded statistics.
+        // Rebuild cards only when configuration changes.
 
         if (configString !== previousConfig) {
 
             tracks = newTracks;
 
-            previousConfig = configString;
-
             renderCards();
+
+            previousConfig = configString;
 
         }
 
@@ -1289,6 +1773,8 @@ async function loadData() {
                 a.time - b.time
             );
 
+        rebuildCache();
+
         update();
 
         renderHistory();
@@ -1303,7 +1789,15 @@ async function loadData() {
               history.length +
               " snapshots · Checked " +
               time(last.time) +
-              " KST"
+              " KST · " +
+              Math.max(
+                  0,
+                  Math.floor(
+                      (Date.now() - last.time) /
+                      60000
+                  )
+              ) +
+              " min ago"
 
             : "Waiting for snapshots";
 
@@ -1313,6 +1807,8 @@ async function loadData() {
             "Unable to refresh: " +
             error.message +
             " · Showing last available data";
+
+        console.error(error);
 
     } finally {
 
@@ -1436,6 +1932,23 @@ function clock() {
 // START DASHBOARD
 // ==========================================
 
+applyTheme(
+    readPreference(
+        "ryujin-theme",
+        "dark"
+    )
+);
+
+const savedSort = readPreference(
+    "ryujin-spotify-sort",
+    "streams"
+);
+
+$("sortTracks").value =
+    ["streams", "growth", "closest"].includes(savedSort)
+        ? savedSort
+        : "streams";
+
 clock();
 
 loadData();
@@ -1443,6 +1956,20 @@ loadData();
 setInterval(clock, 1000);
 
 setInterval(loadData, 60000);
+
+// Synchronise theme across browser tabs.
+
+window.addEventListener("storage", event => {
+
+    if (event.key === "ryujin-theme") {
+
+        applyTheme(
+            event.newValue || "dark"
+        );
+
+    }
+
+});
 
 </script>
 
