@@ -623,7 +623,7 @@ function renderCards() {
 
             </a>
 
-            <h2>${escape(v.name)}</h2>
+            <h2 id="title-${id}">${escape(v.name)}</h2>
 
             <div class="total"
                  id="total-${id}">
@@ -883,6 +883,16 @@ function update() {
 
         if (!last) continue;
 
+            const latestRecord = [...history].reverse().find(
+                snapshot => snapshot.videos?.[id]?.name
+            );
+            
+            set(
+                id,
+                "title",
+                latestRecord?.videos[id]?.name || v.name
+            );
+        
         set(
             id,
             "total",
