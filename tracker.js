@@ -200,7 +200,7 @@ async function trackViews() {
 
             snapshot.videos[video.id] = {
 
-                name: video.name,
+                name: item.snippet?.title || video.name,
 
                 views: Number(
                     item.statistics.viewCount
