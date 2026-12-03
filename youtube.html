@@ -8,16 +8,59 @@
 
 <style>
 
+/* ==========================================
+   THEME SETTINGS
+   ========================================== */
+
+:root {
+    color-scheme: dark;
+
+    --background: #0f1117;
+    --surface: #1b1e28;
+    --surface-secondary: #11141c;
+    --text: #f5f5f7;
+    --muted: #a0a6b4;
+    --border: #303747;
+    --button: #292e3b;
+    --button-hover: #383e4b;
+    --progress: #343946;
+    --green: #4ade80;
+    --red: #fb7185;
+    --amber: #fbbf24;
+    --link: #93c5fd;
+    --summary: #c4cad5;
+}
+
+body.light {
+    color-scheme: light;
+
+    --background: #f3f4f6;
+    --surface: #ffffff;
+    --surface-secondary: #f1f5f9;
+    --text: #172033;
+    --muted: #64748b;
+    --border: #dfe3e8;
+    --button: #ffffff;
+    --button-hover: #e5e7eb;
+    --progress: #e5e7eb;
+    --green: #15803d;
+    --red: #dc2626;
+    --amber: #a16207;
+    --link: #2563eb;
+    --summary: #475569;
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    background: #0f1117;
-    color: #f5f5f7;
+    background: var(--background);
+    color: var(--text);
     font: 15px 'Segoe UI', Arial, sans-serif;
     padding: 24px;
+    transition: background 0.25s, color 0.25s;
 }
 
 main {
@@ -46,21 +89,25 @@ p {
 }
 
 .muted, small {
-    color: #a0a6b4;
+    color: var(--muted);
     font-size: 12px;
 }
 
 .green {
-    color: #4ade80;
+    color: var(--green);
 }
 
 .negative {
-    color: #fb7185;
+    color: var(--red);
 }
 
 .amber {
-    color: #fbbf24;
+    color: var(--amber);
 }
+
+/* ==========================================
+   NAVIGATION
+   ========================================== */
 
 nav {
     display: flex;
@@ -71,9 +118,9 @@ nav {
 }
 
 button, a.btn, select {
-    background: #292e3b;
-    color: white;
-    border: 1px solid #383e4b;
+    background: var(--button);
+    color: var(--text);
+    border: 1px solid var(--border);
     border-radius: 8px;
     padding: 9px 14px;
     text-decoration: none;
@@ -82,19 +129,46 @@ button, a.btn, select {
 }
 
 button:hover, a.btn:hover {
-    background: #383e4b;
+    background: var(--button-hover);
 }
+
+/* ==========================================
+   SORTING TOOLBAR
+   ========================================== */
+
+.sort-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.sort-toolbar label {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+#sortVideos {
+    min-width: 190px;
+}
+
+/* ==========================================
+   VIDEO CARDS
+   ========================================== */
 
 #dashboard {
     display: grid;
     grid-template-columns:
         repeat(auto-fit, minmax(min(100%, 340px), 1fr));
     gap: 16px;
+    align-items: start;
 }
 
 .card, .section {
-    background: #1b1e28;
-    border: 1px solid #303747;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 15px;
     padding: 18px;
     min-width: 0;
@@ -104,14 +178,16 @@ button:hover, a.btn:hover {
     overflow-wrap: anywhere;
 }
 
-/* AUTOMATIC YOUTUBE THUMBNAILS */
+/* ==========================================
+   AUTOMATIC YOUTUBE THUMBNAILS
+   ========================================== */
 
 .thumbnail-link {
     display: block;
     overflow: hidden;
     border-radius: 10px;
     margin-bottom: 15px;
-    background: #11141c;
+    background: var(--surface-secondary);
 }
 
 .thumbnail {
@@ -145,15 +221,35 @@ button:hover, a.btn:hover {
     font-weight: 700;
 }
 
+/* ==========================================
+   GROWTH COMPARISON
+   ========================================== */
+
+.trend {
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 8px;
+    line-height: 1.6;
+}
+
+.trend-note {
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+/* ==========================================
+   MILESTONE TRACKER
+   ========================================== */
+
 .goal {
-    border-top: 1px solid #303747;
+    border-top: 1px solid var(--border);
     margin-top: 14px;
     padding-top: 12px;
 }
 
 .bar {
     height: 7px;
-    background: #343946;
+    background: var(--progress);
     border-radius: 8px;
     overflow: hidden;
     margin: 10px 0;
@@ -161,25 +257,29 @@ button:hover, a.btn:hover {
 
 .fill {
     height: 100%;
-    background: #4ade80;
+    background: var(--green);
     width: 0;
     transition: width 0.4s;
 }
 
+/* ==========================================
+   EXPANDABLE STATISTICS
+   ========================================== */
+
 details {
     margin-top: 14px;
-    border-top: 1px solid #303747;
+    border-top: 1px solid var(--border);
     padding-top: 12px;
 }
 
 summary {
     cursor: pointer;
-    color: #c4cad5;
+    color: var(--summary);
     font-size: 13px;
 }
 
 summary:hover {
-    color: white;
+    color: var(--text);
 }
 
 .stats {
@@ -190,7 +290,7 @@ summary:hover {
 }
 
 .stat {
-    background: #11141c;
+    background: var(--surface-secondary);
     padding: 10px;
     border-radius: 8px;
 }
@@ -209,6 +309,10 @@ iframe {
     display: block;
     margin: 12px auto;
 }
+
+/* ==========================================
+   HISTORICAL CHARTS AND TABLES
+   ========================================== */
 
 .section {
     margin-top: 16px;
@@ -233,7 +337,7 @@ table {
 td, th {
     padding: 10px;
     text-align: right;
-    border-bottom: 1px solid #303747;
+    border-bottom: 1px solid var(--border);
 }
 
 td:first-child, th:first-child {
@@ -245,6 +349,14 @@ svg {
     height: auto;
 }
 
+svg text {
+    fill: var(--muted);
+}
+
+svg line {
+    stroke: var(--border);
+}
+
 footer {
     text-align: center;
     margin: 24px 0;
@@ -252,8 +364,12 @@ footer {
 }
 
 a {
-    color: #93c5fd;
+    color: var(--link);
 }
+
+/* ==========================================
+   MOBILE RESPONSIVE DESIGN
+   ========================================== */
 
 @media (max-width: 500px) {
 
@@ -267,6 +383,15 @@ a {
 
     h1 {
         font-size: 29px;
+    }
+
+    .sort-toolbar {
+        justify-content: space-between;
+    }
+
+    #sortVideos {
+        flex: 1;
+        min-width: 0;
     }
 
 }
@@ -312,11 +437,45 @@ a {
             Full screen
         </button>
 
+        <button id="themeButton"
+                onclick="toggleTheme()">
+            ☀ Light mode
+        </button>
+
     </nav>
 
 </header>
 
+<!-- SORTING DROPDOWN -->
+
+<div class="sort-toolbar">
+
+    <label for="sortVideos">
+        Sort by
+    </label>
+
+    <select id="sortVideos"
+            onchange="changeSort()">
+
+        <option value="views">
+            Most views
+        </option>
+
+        <option value="growth">
+            Highest daily growth
+        </option>
+
+        <option value="closest">
+            Closest to goal
+        </option>
+
+    </select>
+
+</div>
+
 <div id="dashboard"></div>
+
+<!-- DAILY GROWTH CHART -->
 
 <details class="section">
 
@@ -333,6 +492,8 @@ a {
     <div id="chart"></div>
 
 </details>
+
+<!-- DAILY HISTORY -->
 
 <details class="section">
 
@@ -367,7 +528,7 @@ const BASE_URL =
     "youtube-live-tracker/main/";
 
 // ==========================================
-// EDIT VIDEO LIST AND SEQUENCE HERE
+// EDIT VIDEO LIST HERE
 // ==========================================
 
 const videos = [
@@ -425,24 +586,25 @@ const videos = [
         id: "z75GlxXEfZk",
         milestone: 100000
     },
-    
+
     {
         name: "[AOTM] THEREFORE I AM",
         id: "4kwkLBnc4fE",
         milestone: 100000
     },
-    
+
     {
         name: "THERE IS A LIGHT THAT NEVER GOES OUT",
         id: "AJZ8mTJJ52Y",
         milestone: 100000
     },
-    
+
     {
         name: "SWIPE",
         id: "AqTWhYcn1QI",
         milestone: 100000
     }
+
 ];
 
 // ==========================================
@@ -461,6 +623,80 @@ let rows = [];
 let loading = false;
 
 let activeDay = midnight(Date.now());
+
+const pointCache = new Map();
+const titleCache = new Map();
+const sortData = new Map();
+
+// ==========================================
+// VISITOR PREFERENCES
+// ==========================================
+
+function readPreference(key, fallback) {
+
+    try {
+
+        return localStorage.getItem(key)
+            || fallback;
+
+    } catch {
+
+        return fallback;
+
+    }
+
+}
+
+function savePreference(key, value) {
+
+    try {
+
+        localStorage.setItem(key, value);
+
+    } catch {
+
+        // Continue without browser storage.
+
+    }
+
+}
+
+// ==========================================
+// LIGHT MODE AND DARK MODE
+// ==========================================
+
+function applyTheme(theme) {
+
+    const light = theme === "light";
+
+    document.body.classList.toggle(
+        "light",
+        light
+    );
+
+    $("themeButton").textContent =
+        light
+            ? "☾ Dark mode"
+            : "☀ Light mode";
+
+}
+
+function toggleTheme() {
+
+    const light =
+        document.body.classList.contains("light");
+
+    const nextTheme =
+        light ? "dark" : "light";
+
+    savePreference(
+        "ryujin-theme",
+        nextTheme
+    );
+
+    applyTheme(nextTheme);
+
+}
 
 // ==========================================
 // DATE AND NUMBER FUNCTIONS
@@ -523,58 +759,6 @@ function gain(n) {
 
 }
 
-function points(id) {
-
-    return history
-        .filter(s =>
-            Number.isFinite(
-                s.videos?.[id]?.views
-            )
-        )
-        .map(s => ({
-            time: s.time,
-            views: s.videos[id].views
-        }));
-
-}
-
-function baseline(p, t) {
-
-    return p.find(x =>
-        x.time >= t &&
-        x.time <= t + TOL
-    );
-
-}
-
-function nearest(p, t) {
-
-    return p.reduce((b, x) =>
-
-        Math.abs(x.time - t) <= H &&
-
-        (
-            !b ||
-            Math.abs(x.time - t) <
-            Math.abs(b.time - t)
-        )
-
-        ? x : b,
-
-        null
-
-    );
-
-}
-
-function diff(a, b) {
-
-    return a && b && b.time > a.time
-        ? b.views - a.views
-        : null;
-
-}
-
 function escape(s) {
 
     return String(s).replace(
@@ -591,7 +775,112 @@ function escape(s) {
 }
 
 // ==========================================
-// CREATE VIDEO CARDS WITH THUMBNAILS
+// OPTIMISED HISTORY LOOKUP
+// ==========================================
+
+function rebuildCache() {
+
+    pointCache.clear();
+    titleCache.clear();
+
+    for (const snapshot of history) {
+
+        for (const [id, record] of
+            Object.entries(snapshot.videos || {})) {
+
+            if (typeof record?.name === "string"
+                && record.name.trim()) {
+
+                titleCache.set(
+                    id,
+                    record.name
+                );
+
+            }
+
+            if (!Number.isFinite(record?.views)) {
+                continue;
+            }
+
+            if (!pointCache.has(id)) {
+
+                pointCache.set(id, []);
+
+            }
+
+            pointCache.get(id).push({
+
+                time: snapshot.time,
+
+                views: record.views
+
+            });
+
+        }
+
+    }
+
+}
+
+function points(id) {
+
+    return pointCache.get(id) || [];
+
+}
+
+function videoTitle(video) {
+
+    return titleCache.get(video.id)
+        || video.name;
+
+}
+
+function baseline(p, t) {
+
+    return p.find(x =>
+        x.time >= t &&
+        x.time <= t + TOL
+    );
+
+}
+
+function nearest(p, t, tolerance = H) {
+
+    return p.reduce((best, point) => {
+
+        const distance =
+            Math.abs(point.time - t);
+
+        if (distance > tolerance) {
+            return best;
+        }
+
+        if (
+            !best ||
+            distance <
+            Math.abs(best.time - t)
+        ) {
+
+            return point;
+
+        }
+
+        return best;
+
+    }, null);
+
+}
+
+function diff(a, b) {
+
+    return a && b && b.time > a.time
+        ? b.views - a.views
+        : null;
+
+}
+
+// ==========================================
+// CREATE VIDEO CARDS
 // ==========================================
 
 function renderCards() {
@@ -607,6 +896,7 @@ function renderCards() {
             document.createElement("article");
 
         card.className = "card";
+        card.id = "card-" + id;
 
         card.innerHTML = `
 
@@ -616,6 +906,7 @@ function renderCards() {
                rel="noopener noreferrer">
 
                 <img class="thumbnail"
+                     id="thumbnail-${id}"
                      src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"
                      alt="${escape(v.name)}"
                      loading="lazy"
@@ -623,7 +914,9 @@ function renderCards() {
 
             </a>
 
-            <h2 id="title-${id}">${escape(v.name)}</h2>
+            <h2 id="title-${id}">
+                ${escape(v.name)}
+            </h2>
 
             <div class="total"
                  id="total-${id}">
@@ -644,6 +937,19 @@ function renderCards() {
                 </small>
 
             </div>
+
+            <!-- GROWTH VS YESTERDAY -->
+
+            <div class="trend muted"
+                 id="trend-${id}">
+                Pending comparison
+            </div>
+
+            <div class="trend-note muted"
+                 id="trend-note-${id}">
+            </div>
+
+            <!-- MILESTONE -->
 
             <div class="goal">
 
@@ -679,6 +985,8 @@ function renderCards() {
                 </div>
 
             </div>
+
+            <!-- EXPANDABLE STATISTICS -->
 
             <details>
 
@@ -816,12 +1124,283 @@ function setGain(id, key, value) {
 }
 
 // ==========================================
+// SORTING
+// ==========================================
+
+function changeSort() {
+
+    savePreference(
+        "ryujin-youtube-sort",
+        $("sortVideos").value
+    );
+
+    sortCards();
+
+}
+
+function sortCards() {
+
+    const mode = $("sortVideos").value;
+
+    const ranked = videos.map((video, index) => ({
+
+        id: video.id,
+
+        index,
+
+        ...(sortData.get(video.id) || {
+
+            views: null,
+            growth: null,
+            closest: null
+
+        })
+
+    }));
+
+    ranked.sort((a, b) => {
+
+        const av = a[mode];
+        const bv = b[mode];
+
+        // Missing statistics always appear last.
+
+        if (
+            !Number.isFinite(av) &&
+            !Number.isFinite(bv)
+        ) {
+
+            return a.index - b.index;
+
+        }
+
+        if (!Number.isFinite(av)) return 1;
+        if (!Number.isFinite(bv)) return -1;
+
+        const result =
+            mode === "closest"
+                ? av - bv
+                : bv - av;
+
+        return result || a.index - b.index;
+
+    });
+
+    const dashboard = $("dashboard");
+
+    // Move existing cards without rebuilding them.
+
+    ranked.forEach((video, index) => {
+
+        const card = $("card-" + video.id);
+
+        if (
+            card &&
+            dashboard.children[index] !== card
+        ) {
+
+            dashboard.insertBefore(
+                card,
+                dashboard.children[index] || null
+            );
+
+        }
+
+    });
+
+}
+
+// ==========================================
+// GROWTH VS YESTERDAY
+// ==========================================
+
+function updateGrowthComparison(
+    id,
+    p,
+    today,
+    first,
+    latest
+) {
+
+    const element = $("trend-" + id);
+
+    const note = $("trend-note-" + id);
+
+    element.className = "trend muted";
+
+    element.textContent =
+        "Pending comparison";
+
+    element.removeAttribute("title");
+
+    note.textContent = "";
+
+    if (
+        !first ||
+        !latest ||
+        latest.time <= first.time
+    ) {
+
+        note.textContent =
+            "Waiting for more recordings";
+
+        return;
+
+    }
+
+    // Compare today's recorded period with
+    // the equivalent KST period yesterday.
+
+    const yesterdayPoints = p.filter(point =>
+        point.time >= today - D &&
+        point.time < today
+    );
+
+    const yesterdayStart = nearest(
+        yesterdayPoints,
+        first.time - D,
+        TOL
+    );
+
+    const yesterdayEnd = nearest(
+        yesterdayPoints,
+        latest.time - D,
+        TOL
+    );
+
+    if (
+        !yesterdayStart ||
+        !yesterdayEnd ||
+        yesterdayEnd.time <= yesterdayStart.time
+    ) {
+
+        note.textContent =
+            "No comparable recordings yesterday";
+
+        return;
+
+    }
+
+    const todayDuration =
+        latest.time - first.time;
+
+    const yesterdayDuration =
+        yesterdayEnd.time - yesterdayStart.time;
+
+    // Avoid misleading comparisons between
+    // very different recording durations.
+
+    if (
+        Math.abs(
+            todayDuration - yesterdayDuration
+        ) > Math.min(TOL, todayDuration * 0.1)
+    ) {
+
+        note.textContent =
+            "Comparable recording period unavailable";
+
+        return;
+
+    }
+
+    const todayGrowth =
+        latest.views - first.views;
+
+    const yesterdayGrowth =
+        yesterdayEnd.views -
+        yesterdayStart.views;
+
+    if (
+        todayGrowth < 0 ||
+        yesterdayGrowth < 0
+    ) {
+
+        note.textContent =
+            "View count correction detected";
+
+        return;
+
+    }
+
+    if (yesterdayGrowth === 0) {
+
+        if (todayGrowth > 0) {
+
+            element.className = "trend green";
+
+            element.textContent =
+                "↑ Growth resumed";
+
+        } else {
+
+            element.textContent =
+                "— No change";
+
+        }
+
+    } else {
+
+        const percentage =
+            (
+                (todayGrowth - yesterdayGrowth) /
+                yesterdayGrowth
+            ) * 100;
+
+        if (Math.abs(percentage) < 0.05) {
+
+            element.textContent =
+                "— 0.0% vs yesterday";
+
+        } else if (percentage > 0) {
+
+            element.className = "trend green";
+
+            element.textContent =
+                "↑ " +
+                percentage.toFixed(1) +
+                "% vs yesterday";
+
+        } else {
+
+            element.className = "trend negative";
+
+            element.textContent =
+                "↓ " +
+                Math.abs(percentage).toFixed(1) +
+                "% vs yesterday";
+
+        }
+
+    }
+
+    note.textContent =
+        "Comparable KST period · " +
+        shortTime(first.time) +
+        "–" +
+        shortTime(latest.time);
+
+    element.title =
+        "Today: " +
+        gain(todayGrowth) +
+        " views | Yesterday: " +
+        gain(yesterdayGrowth) +
+        " views | Yesterday's actual period: " +
+        shortTime(yesterdayStart.time) +
+        "–" +
+        shortTime(yesterdayEnd.time) +
+        " KST";
+
+}
+
+// ==========================================
 // DAILY INCREMENTS AND MILESTONES
 // ==========================================
 
 function update() {
 
     const t = midnight(Date.now());
+
+    sortData.clear();
 
     for (const v of videos) {
 
@@ -838,12 +1417,19 @@ function update() {
 
         const first = today[0];
 
+        const latestToday = today.at(-1);
+
+        const todayGrowth =
+            first && latestToday
+                ? latestToday.views - first.views
+                : null;
+
+        // Today's increment
+
         setGain(
             id,
             "today",
-            first
-                ? today.at(-1).views - first.views
-                : null
+            todayGrowth
         );
 
         set(
@@ -851,8 +1437,10 @@ function update() {
             "label",
             first
                 ? (
-                    first.time - t <= TOL
+                    first.time === t
                     ? "Today (KST)"
+                    : first.time - t <= TOL
+                    ? "Today (approx. midnight KST)"
                     : "Since " +
                       shortTime(first.time) +
                       " KST"
@@ -872,6 +1460,8 @@ function update() {
                 : "Waiting for today's baseline"
         );
 
+        // Yesterday's increment
+
         setGain(
             id,
             "yesterday",
@@ -881,23 +1471,61 @@ function update() {
             )
         );
 
-        if (!last) continue;
+        // Growth comparison
 
-            const latestRecord = [...history].reverse().find(
-                snapshot => snapshot.videos?.[id]?.name
-            );
-            
-            set(
-                id,
-                "title",
-                latestRecord?.videos[id]?.name || v.name
-            );
-        
+        updateGrowthComparison(
+            id,
+            p,
+            t,
+            first,
+            latestToday
+        );
+
+        // Automatic YouTube titles
+
+        const title = videoTitle(v);
+
+        set(id, "title", title);
+
+        $("thumbnail-" + id).alt = title;
+
+        if (!last) {
+
+            sortData.set(id, {
+
+                views: null,
+                growth: null,
+                closest: null
+
+            });
+
+            set(id, "total", "Pending");
+            setGain(id, "week", null);
+            setGain(id, "month", null);
+            set(id, "target", "—");
+            set(id, "remaining", "—");
+            set(id, "eta", "—");
+            set(id, "rate", "Pending");
+            set(id, "daily", "Pending");
+            set(id, "percent", "Pending");
+            set(id, "estimate", "");
+            set(id, "recorded", "Waiting for data");
+
+            $("bar-" + id).style.width = "0%";
+
+            continue;
+
+        }
+
+        // Latest recorded views
+
         set(
             id,
             "total",
             num(last.views)
         );
+
+        // Rolling 7-day growth
 
         setGain(
             id,
@@ -907,6 +1535,8 @@ function update() {
                 last
             )
         );
+
+        // Rolling 30-day growth
 
         setGain(
             id,
@@ -925,7 +1555,7 @@ function update() {
             " KST"
         );
 
-        // Automatic milestone
+        // Automatic next milestone
 
         const step =
             v.milestone || 100000;
@@ -961,6 +1591,23 @@ function update() {
 
         $("bar-" + id).style.width =
             percent + "%";
+
+        // Store statistics for sorting.
+
+        sortData.set(id, {
+
+            views: last.views,
+
+            growth:
+                first &&
+                latestToday &&
+                latestToday.time > first.time
+                    ? todayGrowth
+                    : null,
+
+            closest: left
+
+        });
 
         // Rolling 24-hour growth rate
 
@@ -1055,6 +1702,27 @@ function update() {
 
     }
 
+    // Update official titles in chart dropdown.
+
+    for (const option of $("chartVideo").options) {
+
+        const video = videos.find(v =>
+            v.id === option.value
+        );
+
+        if (video) {
+
+            option.textContent =
+                videoTitle(video);
+
+        }
+
+    }
+
+    // Automatically reorder cards.
+
+    sortCards();
+
 }
 
 // ==========================================
@@ -1100,7 +1768,7 @@ function renderHistory() {
 
         videos.map(v =>
             "<th>" +
-            escape(v.name) +
+            escape(videoTitle(v)) +
             "</th>"
         ).join("") +
 
@@ -1144,6 +1812,8 @@ function renderChart() {
         v.id === $("chartVideo").value
     ) + 1;
 
+    if (idx === 0) return;
+
     const data =
         [...rows].reverse();
 
@@ -1166,9 +1836,11 @@ function renderChart() {
     const min =
         Math.min(0, ...vals);
 
+    const range =
+        max - min || 1;
+
     const y = n =>
-        15 + (max - n) /
-        (max - min || 1) * 170;
+        15 + (max - n) / range * 170;
 
     let svg = `
         <svg viewBox="0 0 800 225"
@@ -1179,7 +1851,7 @@ function renderChart() {
     for (let i = 0; i <= 4; i++) {
 
         const n =
-            max - (max - min) * i / 4;
+            max - range * i / 4;
 
         svg += `
 
@@ -1188,14 +1860,12 @@ function renderChart() {
                 x2="790"
                 y1="${y(n)}"
                 y2="${y(n)}"
-                stroke="#343946"
             />
 
             <text
                 x="68"
                 y="${y(n) + 4}"
                 text-anchor="end"
-                fill="#a0a6b4"
                 font-size="11"
             >
                 ${num(Math.round(n))}
@@ -1223,9 +1893,9 @@ function renderChart() {
                         1,
                         Math.abs(y(n) - y(0))
                     )}"
-                    fill="${n < 0
-                        ? "#fb7185"
-                        : "#4ade80"}"
+                    style="fill:var(${n < 0
+                        ? "--red"
+                        : "--green"})"
                 >
 
                     <title>
@@ -1245,7 +1915,6 @@ function renderChart() {
                 <text
                     x="${x}"
                     y="210"
-                    fill="#a0a6b4"
                     font-size="10"
                 >
                     ${r[0].slice(5)}
@@ -1319,6 +1988,10 @@ async function loadHistory() {
                 a.time - b.time
             );
 
+        // Build lookup cache for faster calculations.
+
+        rebuildCache();
+
         update();
 
         renderHistory();
@@ -1353,6 +2026,8 @@ async function loadHistory() {
             error.message +
             " · Showing last available data";
 
+        console.error(error);
+
     } finally {
 
         loading = false;
@@ -1371,7 +2046,7 @@ function exportCSV() {
 
         [
             "Date (KST)",
-            ...videos.map(v => v.name)
+            ...videos.map(v => videoTitle(v))
         ],
 
         ...rows
@@ -1475,15 +2150,56 @@ function clock() {
 // START DASHBOARD
 // ==========================================
 
+// Restore visitor's theme preference.
+
+applyTheme(
+    readPreference(
+        "ryujin-theme",
+        "dark"
+    )
+);
+
+// Restore visitor's sorting preference.
+
+const savedSort = readPreference(
+    "ryujin-youtube-sort",
+    "views"
+);
+
+$("sortVideos").value =
+    ["views", "growth", "closest"].includes(savedSort)
+        ? savedSort
+        : "views";
+
+// Create dashboard.
+
 renderCards();
 
 clock();
 
 loadHistory();
 
+// Update clock every second.
+
 setInterval(clock, 1000);
 
+// Refresh recorded statistics every minute.
+
 setInterval(loadHistory, 60000);
+
+// Synchronise theme changes across browser tabs.
+
+window.addEventListener("storage", event => {
+
+    if (event.key === "ryujin-theme") {
+
+        applyTheme(
+            event.newValue || "dark"
+        );
+
+    }
+
+});
 
 </script>
 
