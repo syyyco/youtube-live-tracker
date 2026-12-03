@@ -3,165 +3,330 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-      content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>RYUJIN Streaming Goal Tracker</title>
 
 <style>
+
+/* ==========================================
+   THEME SETTINGS
+   ========================================== */
+
+:root {
+
+    color-scheme: dark;
+
+    --background: #0f1117;
+    --text: #f5f5f7;
+    --muted: #a0a6b4;
+    --border: #303747;
+
+    --button: #292e3b;
+    --button-hover: #383e4b;
+
+    --youtube-bg: #20191e;
+    --youtube-border: #ef4444;
+
+    --spotify-bg: #15251c;
+    --spotify-border: #1ed760;
+
+}
+
+body.light {
+
+    color-scheme: light;
+
+    --background: #f3f4f6;
+    --text: #172033;
+    --muted: #64748b;
+    --border: #dfe3e8;
+
+    --button: #ffffff;
+    --button-hover: #e5e7eb;
+
+    --youtube-bg: #fff1f2;
+    --youtube-border: #ef4444;
+
+    --spotify-bg: #f0fdf4;
+    --spotify-border: #16a34a;
+
+}
 
 * {
     box-sizing: border-box;
 }
 
 body {
+
     margin: 0;
     min-height: 100vh;
     padding: 25px;
-    background: #0f1117;
-    color: white;
+
+    background: var(--background);
+    color: var(--text);
+
     font-family: 'Segoe UI', Arial, sans-serif;
+
     display: flex;
     justify-content: center;
     align-items: center;
+
+    transition: background 0.25s,
+                color 0.25s;
+
 }
 
 .container {
+
     width: 100%;
     max-width: 850px;
     text-align: center;
+
 }
 
+/* ==========================================
+   THEME BUTTON
+   ========================================== */
+
+.topbar {
+
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 25px;
+
+}
+
+#themeButton {
+
+    background: var(--button);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    padding: 9px 14px;
+
+    font: inherit;
+    font-size: 13px;
+
+    cursor: pointer;
+
+}
+
+#themeButton:hover {
+
+    background: var(--button-hover);
+
+}
+
+/* ==========================================
+   PAGE TITLE
+   ========================================== */
+
 h1 {
+
     font-size: clamp(40px, 8vw, 76px);
     letter-spacing: 12px;
     margin: 0;
+
 }
 
 h2 {
+
     font-size: 24px;
     font-weight: 500;
     margin: 12px 0;
+
 }
 
 #clock {
-    color: #9ca3af;
+
+    color: var(--muted);
     font-size: 13px;
     margin: 20px 0;
+
 }
 
+/* ==========================================
+   PLATFORM CARDS
+   ========================================== */
+
 .platforms {
+
     display: grid;
     grid-template-columns: 1fr 1fr;
+
     gap: 25px;
     margin: 35px 0;
+
 }
 
 .platform {
+
     display: flex;
     flex-direction: column;
     align-items: center;
+
     padding: 35px 25px;
+
     border-radius: 24px;
+
     text-decoration: none;
-    color: white;
+    color: var(--text);
+
     transition: transform 0.25s,
-                box-shadow 0.25s;
+                box-shadow 0.25s,
+                background 0.25s;
+
 }
 
 .platform:hover {
+
     transform: translateY(-5px);
+
 }
 
 .youtube {
-    background: #20191e;
-    border: 1px solid #ef4444;
+
+    background: var(--youtube-bg);
+    border: 1px solid var(--youtube-border);
+
 }
 
 .youtube:hover {
+
     box-shadow: 0 0 30px #ef444433;
+
 }
 
 .spotify {
-    background: #15251c;
-    border: 1px solid #1ed760;
+
+    background: var(--spotify-bg);
+    border: 1px solid var(--spotify-border);
+
 }
 
 .spotify:hover {
+
     box-shadow: 0 0 30px #1ed76033;
+
 }
 
 .logo {
+
     width: 75px;
     height: 75px;
+
     margin-bottom: 10px;
+
 }
 
 .platform h3 {
+
     font-size: 28px;
     margin: 15px 0 25px;
+
 }
 
 .button {
+
     width: 100%;
+
     padding: 15px;
+
     border-radius: 10px;
+
     font-size: 15px;
     font-weight: bold;
+
 }
 
 .youtube .button {
+
     background: #dc2626;
     color: white;
+
 }
 
 .spotify .button {
+
     background: #1ed760;
     color: #121212;
+
 }
 
+/* ==========================================
+   FOOTER
+   ========================================== */
+
 footer {
-    color: #888;
+
+    color: var(--muted);
+
     font-size: 12px;
+
     padding-top: 20px;
-    border-top: 1px solid #303747;
+
+    border-top: 1px solid var(--border);
+
 }
+
+/* ==========================================
+   MOBILE
+   ========================================== */
 
 @media (max-width: 600px) {
 
     body {
+
         padding: 20px;
+
     }
 
     h1 {
+
         letter-spacing: 7px;
+
     }
 
     h2 {
+
         font-size: 20px;
+
     }
 
     .platforms {
+
         gap: 12px;
+
     }
 
     .platform {
+
         padding: 25px 12px;
         border-radius: 16px;
+
     }
 
     .logo {
+
         width: 55px;
         height: 55px;
+
     }
 
     .platform h3 {
+
         font-size: 21px;
+
     }
 
     .button {
+
         font-size: 12px;
         padding: 12px 8px;
+
     }
 
 }
@@ -172,6 +337,17 @@ footer {
 <body>
 
 <main class="container">
+
+    <div class="topbar">
+
+        <button id="themeButton"
+                onclick="toggleTheme()">
+
+            ☀ Light mode
+
+        </button>
+
+    </div>
 
     <h1>RYUJIN</h1>
 
@@ -209,7 +385,9 @@ footer {
             <h3>YouTube</h3>
 
             <div class="button">
+
                 View Tracker →
+
             </div>
 
         </a>
@@ -245,7 +423,9 @@ footer {
             <h3>Spotify</h3>
 
             <div class="button">
+
                 View Tracker →
+
             </div>
 
         </a>
@@ -253,26 +433,145 @@ footer {
     </div>
 
     <footer>
-       sy · Korea Standard Time
+
+        Fan-made website · Korea Standard Time
+
     </footer>
 
 </main>
 
 <script>
 
+// ==========================================
+// VISITOR PREFERENCES
+// ==========================================
+
+function readPreference(key, fallback) {
+
+    try {
+
+        return localStorage.getItem(key)
+            || fallback;
+
+    } catch {
+
+        return fallback;
+
+    }
+
+}
+
+function savePreference(key, value) {
+
+    try {
+
+        localStorage.setItem(key, value);
+
+    } catch {
+
+        // Continue without browser storage.
+
+    }
+
+}
+
+// ==========================================
+// SHARED LIGHT AND DARK MODE
+// ==========================================
+
+function applyTheme(theme) {
+
+    const light = theme === "light";
+
+    document.body.classList.toggle(
+        "light",
+        light
+    );
+
+    document.getElementById(
+        "themeButton"
+    ).textContent = light
+
+        ? "☾ Dark mode"
+
+        : "☀ Light mode";
+
+}
+
+function toggleTheme() {
+
+    const light =
+        document.body.classList.contains("light");
+
+    const nextTheme =
+        light ? "dark" : "light";
+
+    savePreference(
+        "ryujin-theme",
+        nextTheme
+    );
+
+    applyTheme(nextTheme);
+
+}
+
+// ==========================================
+// KOREA CLOCK
+// ==========================================
+
 function updateClock() {
 
     document.getElementById("clock").textContent =
-        new Date().toLocaleString("en-GB", {
-            timeZone: "Asia/Seoul",
-            hour12: false
-        }) + " KST";
+
+        new Date().toLocaleString(
+
+            "en-GB",
+
+            {
+
+                timeZone: "Asia/Seoul",
+
+                hour12: false
+
+            }
+
+        ) + " KST";
 
 }
+
+// ==========================================
+// START HOMEPAGE
+// ==========================================
+
+applyTheme(
+
+    readPreference(
+
+        "ryujin-theme",
+
+        "dark"
+
+    )
+
+);
 
 updateClock();
 
 setInterval(updateClock, 1000);
+
+// Synchronise theme changes across browser tabs.
+
+window.addEventListener("storage", event => {
+
+    if (event.key === "ryujin-theme") {
+
+        applyTheme(
+            event.newValue || "dark"
+        );
+
+    }
+
+});
 
 </script>
 
