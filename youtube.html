@@ -445,6 +445,20 @@ a {
 }
 #historyTable th:first-child { z-index: 2; }
 
+
+/* PINNED VIDEOS */
+.card { position: relative; }
+.card.pinned { border-color: #f9a8d4; box-shadow: 0 0 12px #f9a8d422; }
+.pin-button { position: absolute; top: 25px; right: 25px; z-index: 5; width: 34px; height: 34px; padding: 7px; display: grid; place-items: center; border-radius: 50%; background: #111827dd; color: white; border: 1px solid #ffffff55; }
+.pin-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.pin-button.active { background: #fce7f3; color: #be185d; border-color: #f9a8d4; }
+.pin-button.active svg { fill: #f9a8d4; }
+.pin-button:hover { transform: scale(1.1); }
+.pin-button.pop { animation: pinPop .35s ease; }
+@keyframes pinPop { 50% { transform: scale(1.3) rotate(-12deg); } }
+.pin-toast { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background: #fce7f3; color: #9d174d; border: 1px solid #f9a8d4; border-radius: 30px; padding: 12px 22px; font-size: 13px; font-weight: 600; z-index: 9999; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .pin-button.pop { animation: none; } .pin-button:hover { transform: none; } }
+
 </style>
 </head>
 
@@ -970,6 +984,15 @@ function renderCards() {
 
         card.innerHTML = `
 
+            <button type="button" class="pin-button" id="pin-${id}"
+                    onclick="togglePin('${id}')" title="Pin video"
+                    aria-label="Pin video" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 3l5 5-3 1-4 5v4l-3-3-6 6-2-2 6-6-3-3h4l5-4z"/>
+                </svg>
+            </button>
+
+
             <a class="thumbnail-link"
                href="https://www.youtube.com/watch?v=${id}"
                target="_blank"
@@ -1197,6 +1220,57 @@ function setGain(id, key, value) {
 // SORTING
 // ==========================================
 
+
+// PIN PREFERENCES
+const PIN_KEY = "ryujin-youtube-pins";
+function loadPins() {
+    try {
+        const saved = JSON.parse(readPreference(PIN_KEY, "[]"));
+        return new Set(Array.isArray(saved) ? saved.filter(id => videos.some(v => v.id === id)) : []);
+    } catch { return new Set(); }
+}
+let pinnedVideos = loadPins();
+function updatePins() {
+    for (const v of videos) {
+        const active = pinnedVideos.has(v.id);
+        const card = $("card-" + v.id);
+        const button = $("pin-" + v.id);
+        if (!card || !button) continue;
+        card.classList.toggle("pinned", active);
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+        button.title = active ? "Unpin video" : "Pin video";
+        button.setAttribute("aria-label", button.title);
+    }
+}
+function togglePin(id) {
+    if (!videos.some(v => v.id === id)) return;
+    const active = !pinnedVideos.has(id);
+    if (active) pinnedVideos.add(id); else pinnedVideos.delete(id);
+    savePreference(PIN_KEY, JSON.stringify([...pinnedVideos]));
+    updatePins();
+    sortCards();
+    const button = $("pin-" + id);
+    button.focus({preventScroll:true});
+    button.classList.remove("pop");
+    void button.offsetWidth;
+    button.classList.add("pop");
+    document.querySelector(".pin-toast")?.remove();
+    const toast = document.createElement("div");
+    toast.className = "pin-toast";
+    toast.setAttribute("role", "status");
+    toast.textContent = active ? "Pinned to your favourites \u2661" : "Video unpinned";
+    document.body.append(toast);
+    setTimeout(() => toast.remove(), 2200);
+}
+window.addEventListener("storage", event => {
+    if (event.key === PIN_KEY || event.key === null) {
+        pinnedVideos = loadPins();
+        updatePins();
+        sortCards();
+    }
+});
+
 function changeSort() {
 
     savePreference(
@@ -1229,6 +1303,8 @@ function sortCards() {
     }));
 
     ranked.sort((a, b) => {
+        const pinOrder = Number(pinnedVideos.has(b.id)) - Number(pinnedVideos.has(a.id));
+        if (pinOrder) return pinOrder;
 
         const av = a[mode];
         const bv = b[mode];
@@ -2245,6 +2321,8 @@ $("sortVideos").value =
 // Create dashboard.
 
 renderCards();
+updatePins();
+sortCards();
 
 clock();
 
