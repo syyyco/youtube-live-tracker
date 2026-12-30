@@ -27,6 +27,16 @@ async function getStreams(track) {
 
     const html = await response.text();
 
+    console.log("HTTP status:", response.status);
+    console.log("Response length:", html.length);
+    
+    console.log(
+        "Count found:",
+        html.match(/Spotify['’]s own count:\s*([\d,]+)/i)
+    );
+
+    console.log("HTML preview:", html.slice(0, 2000));
+    
     const text = html
         .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
         .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
