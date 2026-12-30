@@ -20,51 +20,43 @@ async function getStreams(track) {
     });
 
     if (!response.ok) {
-        throw new Error(
-            "HTTP " + response.status
-        );
+        throw new Error("HTTP " + response.status);
     }
 
     const html = await response.text();
 
-    console.log("HTTP status:", response.status);
-    console.log("Response length:", html.length);
-    
-    console.log(
-        "Count found:",
-        html.match(/Spotify['’]s own count:\s*([\d,]+)/i)
+    // Extract Spotify's reported stream count
+    // from the page's meta description.
+
+    const descriptionMatch = html.match(
+        /<meta\b(?=[^>]*\bname=["']description["'])([^>]*)>/i
     );
 
-    console.log("HTML preview:", html.slice(0, 2000));
-    
-    const text = html
-        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
-        .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
-        .replace(/<[^>]+>/g, " ")
-        .replace(/&nbsp;|&#160;/g, " ")
-        .replace(/&apos;|&#39;|&#x27;/gi, "'")
-        .replace(/&rsquo;/g, "’")
-        .replace(/\s+/g, " ");
+    if (!descriptionMatch) {
+        throw new Error("Description metadata unavailable");
+    }
 
-    // Extract Spotify's reported count,
-    // not the animated live estimate.
+    const contentMatch = descriptionMatch[0].match(
+        /\bcontent=["']([^"']*)["']/i
+    );
 
-    const match = text.match(
-        /Spotify['’]s own count:\s*([\d,]+)/i
+    if (!contentMatch) {
+        throw new Error("Description content unavailable");
+    }
+
+    const match = contentMatch[1].match(
+        /\bhas\s+([\d,]+)\s+streams\s+on\s+Spotify\b/i
     );
 
     if (!match) {
-        throw new Error(
-            "Reported stream count unavailable"
-        );
+        throw new Error("Spotify stream count unavailable");
     }
 
     const streams = Number(
         match[1].replace(/,/g, "")
     );
 
-    if (!Number.isSafeInteger(streams) ||
-        streams < 0) {
+    if (!Number.isSafeInteger(streams) || streams < 0) {
         throw new Error("Invalid stream count");
     }
 
@@ -89,8 +81,7 @@ async function trackStreams() {
 
         try {
 
-            const streams =
-                await getStreams(track);
+            const streams = await getStreams(track);
 
             snapshot.tracks[track.id] = {
                 name: track.name,
@@ -117,9 +108,7 @@ async function trackStreams() {
     }
 
     if (!Object.keys(snapshot.tracks).length) {
-        throw new Error(
-            "No Spotify statistics retrieved"
-        );
+        throw new Error("No Spotify statistics retrieved");
     }
 
     const history = JSON.parse(
@@ -135,9 +124,7 @@ async function trackStreams() {
         JSON.stringify(history, null, 2)
     );
 
-    console.log(
-        "Spotify stream counts saved."
-    );
+    console.log("Spotify stream counts saved.");
 }
 
 trackStreams().catch(error => {
